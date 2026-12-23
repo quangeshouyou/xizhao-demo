@@ -1,0 +1,29 @@
+{
+  "case_id": "A2026-012",
+  "category": "evidence",
+  "expect": {
+    "review_rules": [
+      {
+        "rule_id": "EVID_MISSING_DESCRIPTION",
+        "severity": "warning",
+        "entity_id": "ev-1"
+      },
+      {
+        "rule_id": "EVID_MISSING_DESCRIPTION",
+        "severity": "warning",
+        "entity_id": "ev-2"
+      },
+      {
+        "rule_id": "EVID_DUPLICATE_CODE",
+        "severity": "warning",
+        "entity_id": "ev-2"
+      }
+    ],
+    "forbidden_rules": [
+      "EVID_MISSING_HASH",
+      "EVID_TRANSFER_UNSEALED"
+    ],
+    "case_score_min": 90,
+    "case_score_max": 100
+  }
+}

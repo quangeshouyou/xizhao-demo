@@ -1,0 +1,22 @@
+# surveil-video-analysis-kit 插件元数据（openJiuwen Agentic Hub 插件规范）
+# 注意：所有字符串字段均使用引号包裹，避免 YAML 解析歧义。
+name: "surveil-video-analysis-kit"
+version: "1.0.0"
+display_name: "监控视频线索分析工具包"
+description: "面向监控视频研判的离线工具包：MP4 容器探测（时长/轨道/分辨率/编码，纯标准库内置解析 + 可选 ffprobe）、OSD 叠加时间归一化与异常跳变检测、多段视频事件跨视频碰撞关联、抽帧计划生成（均匀/时间比例/指定时间窗）。来源为犀照自研监控视频智能分析模块（元信息探测、智能抽帧与网格拼图、OSD 归一、跨视频碰撞、线索缓存）。"
+runtime:
+  type: "agent-plugin"
+metadata:
+  author: "xizhao-team"
+  license: "Apache-2.0"
+  tags:
+    - "surveillance"
+    - "video-analysis"
+    - "osd"
+    - "timeline"
+    - "forensics"
+    - "监控视频"
+    - "线索碰撞"
+    - "犀照"
+compatibility:
+  python: ">=3.9"

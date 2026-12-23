@@ -1,0 +1,36 @@
+{
+  "version": "1.0.0",
+  "package_type": "mcp",
+  "id": "xizhao-case-api",
+  "name": "犀照刑侦办案 API 连接器",
+  "description": "把犀照刑侦办案中枢本机 8766 主 API 封装为标准工具：健康检查、登录、案件列表、案件总览、助手对话、业务 Agent 运行、AI 深度复核、办案待办、用量查询与通用 REST 请求，双令牌鉴权、错误归一。",
+  "display_name": {
+    "zh": "犀照刑侦办案 API 连接器",
+    "en": "Xizhao Case API Connector"
+  },
+  "display_description": {
+    "zh": "把犀照刑侦办案中枢本机 8766 主 API 封装为标准 MCP 工具（案件/证据/文书/期限/助手对话/深度复核/待办/用量/通用请求），本地优先、双令牌鉴权。",
+    "en": "Wraps the Xizhao case-handling backend (localhost 8766) as MCP tools: cases, overview, assistant chat, agents, reflect, todos, usage and generic REST request."
+  },
+  "source": "builtin",
+  "integration": {
+    "type": "stdio-mcp",
+    "file": "mcp.json"
+  },
+  "credentials": {
+    "type": "token",
+    "file": "token-schema.json"
+  },
+  "examples": {
+    "zh": [
+      "查看犀照最近案件",
+      "获取案件 A2026-00001 的总览",
+      "向犀照智能助手询问案件证据缺口"
+    ],
+    "en": [
+      "List recent Xizhao cases",
+      "Get the overview of case A2026-00001",
+      "Ask the Xizhao assistant about evidence gaps"
+    ]
+  }
+}

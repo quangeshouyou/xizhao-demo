@@ -1,0 +1,8 @@
+{
+  "package_type": "agent_template",
+  "name": "法制科长（组长）",
+  "description": "分派六维审查任务、合并去重、校准置信度、输出审查报告与待办建议",
+  "persona": {
+    "dir": "."
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "case_id": "A2026-00001",
+  "dispatched_by": "lead-legal-chief",
+  "round": 1,
+  "handoffs": [
+    {
+      "role": "deadline-reviewer",
+      "dimension": "deadline",
+      "findings": [
+        {
+          "dimension": "deadline",
+          "severity": "critical",
+          "issue": "刑事拘留 2026-12-09 09:00 起算并延长 4 日（共 7 日），截止 2026-12-16 09:00；至 2026-12-20 10:00 已超期约 97 小时，未见提请批准逮捕记录。",
+          "basis": "《刑事诉讼法》第九十一条（以现行法条核对）；计算由 legal-deadline-cn: criminal_detention, extend=4",
+          "suggestion": "立即核对提捕记录；如确超期，报请法制部门评估强制措施合法性并履行说明程序。",
+          "confidence": 0.93
+        }
+      ],
+      "notes": "已用 legal-deadline-cn 脚本核算：extend=4 时截止 2026-12-16T09:00:00。",
+      "confidence": 0.95
+    },
+    {
+      "role": "evidence-reviewer",
+      "dimension": "evidence",
+      "findings": [
+        {
+          "dimension": "evidence",
+          "severity": "high",
+          "issue": "扣押清单无持有人签名或捺印，物证来源合法性证明存在瑕疵。",
+          "basis": "《刑事诉讼法》第一百四十二条（以现行法条核对）",
+          "suggestion": "核实见证/录像情况，由持有人或见证人补签说明并附同步录像，必要时重新制作清单。",
+          "confidence": 0.88
+        },
+        {
+          "dimension": "evidence",
+          "severity": "medium",
+          "issue": "监控视频截帧 3 张缺少提取笔录与完整性校验值（哈希）。",
+          "basis": "电子数据取证规范（以现行规范核对）",
+          "suggestion": "补充电子数据提取笔录，并用 digital-forensics-kit 的 file_hash 计算 SHA-256 固定。",
+          "confidence": 0.86
+        }
+      ],
+      "notes": "未发现刑讯逼供线索；讯问笔录起止时间缺失已在文书维度另报。",
+      "confidence": 0.9
+    }
+  ],
+  "pending_dimensions": ["procedure", "document", "consistency", "seven_w"],
+  "human_review_required": true
+}

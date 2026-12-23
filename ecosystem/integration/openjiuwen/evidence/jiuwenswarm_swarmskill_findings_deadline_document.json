@@ -1,0 +1,99 @@
+{
+  "role": "deadline-document-reviewer",
+  "dimension": "deadline_document",
+  "findings": [
+    {
+      "dimension": "deadline",
+      "severity": "high",
+      "item": "期限起算时间缺失：case.occurred_at 为空串，无法确立任何期限的起算点",
+      "basis": "case.occurred_at == \"\"（case_overview → case）；仅 created_at=2026-12-08 14:08:45 可作参考",
+      "detail": "底稿第1节 case 对象 occurred_at 返回空字符串（非 null），案发时间未录入；created_at 仅为系统建案时间。期限起算通常依赖案发时间或立案/受理等节点，二者均无有效日期，因此法定期间是否起算、自何时起算均无法判断。按规则不推算、不臆测超期。",
+      "suggestion": "人工调取案发时间（受案登记/接处警记录）与立案受理日期作为起算依据，回填 occurred_at 后由办案人员按期复算；本报告不对是否超期作任何判断。",
+      "confidence": 0.95
+    },
+    {
+      "dimension": "deadline",
+      "severity": "high",
+      "item": "期限明细接口未返回：counts.deadlines=1，但期限种类、起止日、是否超期、延长审批均不可见",
+      "basis": "counts.deadlines == 1；case_overview 顶层键无 deadlines；GET /cases/case_demo_1/deadlines → HTTP 404「接口不存在」",
+      "detail": "接口未返回明细，无法核实（需人工调取起算依据）。仅知该案设有 1 条期限记录，其期限类型（如诉讼期间/羁押期限/办案期限等，接口未给出分类）、起算日、届满日、状态、是否存在延长或审批记录、剩余/超期天数等字段全部「接口未返回」，不具备任何可计算的日期对。",
+      "suggestion": "人工从办案系统期限模块导出该 1 条期限记录（类型、起算、届满、状态、审批流转），核对是否已超期或临近届满；在拿到明细前不得据计数推断超期。",
+      "confidence": 0.9
+    },
+    {
+      "dimension": "deadline",
+      "severity": "medium",
+      "item": "延长/审批记录不可见：无法核实是否存在延期审批及审批效力",
+      "basis": "counts.deadlines == 1 无明细；events 10 条中无任何「提请延长/延期审批/批准」类事件（seq 31–39、133）；/logs、/timeline 404",
+      "detail": "期限延长通常伴随审批事件或审批文书，但本次 events 仅含文件入库、现场标注、组卷三类，未见延长相关记录；同时 events 缺 seq 1–30、40–132，明细不全，不能据「未见」得出「无延期」的结论。延长事实与审批合法性均待核。",
+      "suggestion": "人工核查该案期限是否存在延期审批手续（审批表、批准记录、期限变更单），并与期限起止日比对；补充缺失事件序列。",
+      "confidence": 0.7
+    },
+    {
+      "dimension": "deadline",
+      "severity": "medium",
+      "item": "线索：组卷事件时间（2026-12-20）晚于建案（2026-12-08）12 天，跨度不构成超期结论",
+      "basis": "events seq 133（admin，组卷，detail=\"存在缺件\"，at=2026-12-20 17:43:23）；canvas created_at=2026-12-08 14:08:45；status=TRANSFERRED",
+      "detail": "从 created_at 到最近一次可见事件约 12 天，但该跨度仅说明系统记录跨度，既非某法定期限的起止，也无可比对法条天数；案件状态 TRANSFERRED 表示已移送，但移送日期与审查期限接口未返回。故该时间线索仅具参考意义，不据此认定超期或逾期。",
+      "suggestion": "如需判断是否超期，应由办案人员提供本条期限的法定期限天数依据与起算日，按实际期限复核。",
+      "confidence": 0.6
+    },
+    {
+      "dimension": "deadline",
+      "severity": "high",
+      "item": "关键时间节点缺失：缺失事件（seq 1–30、40–132）与立案/强制措施/移送等节点接口未返回",
+      "basis": "events 仅返回 10 条（seq 31–39 连续 9 条 + seq 133 1 条）；seq 1–30、40–132 接口未返回；GET /events、/timeline、/logs 均 404",
+      "detail": "期限审查所需的法定节点（受案、立案、采取强制措施、延长、侦查终结、移送审查等）本次均未返回明细，仅能从 events 看到 2026-12-12 的文件入库/标注与 2026-12-20 的组卷。无法还原期限链条，属数据可得性限制。",
+      "suggestion": "人工调取完整办案流转记录与立案/移送文书日期，重建期限节点链后再做期限核算。",
+      "confidence": 0.8
+    },
+    {
+      "dimension": "document",
+      "severity": "high",
+      "item": "文书仅有计数无明细：counts.documents=3，文书名称、文号、种类、日期、签名、送达、归档均不可见",
+      "basis": "counts.documents == 3；case_overview 顶层键含 documents 缺失；GET /cases/case_demo_1/documents → HTTP 404「接口不存在」",
+      "detail": "接口未返回文书明细，仅有数量 3。缺少：文书种类（如受案登记表、立案决定书、询问笔录、提取笔录、移送通知书等，均未返回）、文书编号/文号、制作日期、制作人/签章、送达回执、归档状态等全部要素，无法就「种类、要素、签章、日期、编号、送达、归档」逐项核对。",
+      "suggestion": "人工从办案系统文书模块导出该 3 份文书的完整元数据与正文，逐份核对要素齐全性、签章与编号规则、日期逻辑及送达/归档凭证；在拿到底稿前不得据数量推断文书齐备。",
+      "confidence": 0.92
+    },
+    {
+      "dimension": "document",
+      "severity": "medium",
+      "item": "组卷事件提示缺件：2026-12-20 组卷时详记「存在缺件」，但缺件清单与指代文书接口未返回",
+      "basis": "events seq 133（actor=admin，kind=组卷，detail=\"存在缺件\"，at=2026-12-20 17:43:23）；counts.documents=3 无明细",
+      "detail": "系统事件明确记载组卷环节「存在缺件」，这是文书维度可见的最直接线索；但缺哪几份、缺何字段、是否已补齐均无明细（documents 明细 404）。属于已暴露的文书完整性疑点。",
+      "suggestion": "人工向组卷人（actor=admin）核实缺件清单及补正情况，形成缺件整改记录并归档核对。",
+      "confidence": 0.65
+    },
+    {
+      "dimension": "document",
+      "severity": "medium",
+      "item": "文书与证据/事件的关联关系缺失：无法把 3 份文书与 4 条证据、时间线节点对齐",
+      "basis": "events 对象仅含 seq/actor/kind/detail/at，无 document_id/evidence_id 关联字段；evidences 对象仅 6 字段（id/code/type/status/description/collected_at）",
+      "detail": "文书明细未返回，且事件与证据均无关联文书字段，导致文书是否对应证据提取、扣押、鉴定、告知等环节无法建立对应关系，无法判断文书覆盖是否完整。",
+      "suggestion": "人工提供文书—证据—事件对应关系表（或系统关联查询结果），用于核对文书覆盖与缺漏。",
+      "confidence": 0.75
+    },
+    {
+      "dimension": "document",
+      "severity": "medium",
+      "item": "文书与期限交叉信息缺失：无期限类文书/审批文书可供核对",
+      "basis": "counts.deadlines=1 无明细；counts.documents=3 无明细；documents 与 deadlines 明细接口均 404",
+      "detail": "延长审批文书、期限告知类文书是否随卷提交，本次均无明细可核。属受数据可得性限制，不推断文书缺失或超期。",
+      "suggestion": "人工核对期限相关文书的提交与归档情况，并与期限明细交叉验证。",
+      "confidence": 0.6
+    },
+    {
+      "dimension": "document",
+      "severity": "low",
+      "item": "案卷编号/案号形式可核：case_no=A2026-00001 已由接口返回并一致",
+      "basis": "case.case_no == \"A2026-00001\"；list_cases 条目一致；顶层 case_no 一致",
+      "detail": "案件编号在 case 对象、顶层字段与 list_cases 中均返回 A2026-00001，形式一致，编号层面无明显矛盾（仅核编号一致性，不推断文书编号规则）。",
+      "suggestion": "编号无需处理；可留作人工核对时对照使用。",
+      "confidence": 0.85
+    }
+  ],
+  "coverage_note": "期限与文书两维均已覆盖。期限：获得 counts.deadlines=1 但无明细（GET /deadlines 404），case.occurred_at 为空串，无法取得起算时间，故按规则写下限结论「缺少起算日期，接口未返回明细，无法核实（需人工调取起算依据）」，未推断是否超期；另从 events（10 条，seq 31–39、133）提取时间线索并标注缺失节点。文书：获得 counts.documents=3 但无明细（GET /documents 404），属「仅有计数无明细」，要素/编号/日期/签章/送达/归档均不可核；结合 events seq 133 组卷「存在缺件」记录作为缺件线索；未编造任何法条期限数字或文书编号，不确定处以「待核/接口未返回」标注。声明：本 findings 仅为办案辅助性质，须人工复核。",
+  "confidence": 0.72,
+  "human_review_required": true
+}

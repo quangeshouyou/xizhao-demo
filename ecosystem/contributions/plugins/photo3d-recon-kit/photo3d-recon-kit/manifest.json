@@ -1,0 +1,98 @@
+{
+  "id": "photo3d-recon-kit",
+  "name": "photo3d-recon-kit",
+  "version": "1.0.0",
+  "package_type": "plugin",
+  "display_name": "照片/视频 3DGS 重建工具包",
+  "description": "面向现场还原的多角度照片/视频 → 3D 高斯泼溅（3DGS）重建辅助工具包：媒体清点与重建档位规划、COLMAP 稀疏模型统计与质量评估、标准 3DGS PLY 解析/统计/相似变换对齐、重建命令生成与可选执行。",
+  "author": "xizhao-team",
+  "license": "Apache-2.0",
+  "skills": [],
+  "rails": [],
+  "mcps": [],
+  "tools": [
+    {
+      "name": "recon_plan",
+      "description": "清点照片/视频目录（读取 JPEG/PNG 尺寸、文件大小、可选 ffprobe 视频时长），评估输入质量并给出重建档位（fast/standard/high）、训练参数（步数/分辨率/上限）与预估耗时，输出 JSON。纯标准库，可离线运行。",
+      "entry": "tools/recon_plan.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "input": { "type": "string", "description": "照片/视频目录路径（或单个文件）" },
+          "quality": { "type": "string", "enum": ["auto", "fast", "standard", "high"], "default": "auto", "description": "重建档位；auto 按输入规模自动推荐" },
+          "output_json": { "type": "string", "description": "可选：将结果 JSON 写入该文件路径" }
+        },
+        "required": ["input"]
+      }
+    },
+    {
+      "name": "colmap_stats",
+      "description": "解析 COLMAP 稀疏重建文本模型（cameras.txt/images.txt/points3D.txt）：注册相机数、图像数、3D 点数、每视角观测数分布、平均重投影误差、相机中心基线与覆盖率提示，输出质量评估 JSON。",
+      "entry": "tools/colmap_stats.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "input": { "type": "string", "description": "COLMAP 稀疏模型目录（包含 cameras.txt / images.txt / points3D.txt）" },
+          "max_error_px": { "type": "number", "default": 1.5, "description": "平均重投影误差告警阈值（像素）" },
+          "output_json": { "type": "string", "description": "可选：将结果 JSON 写入该文件路径" }
+        },
+        "required": ["input"]
+      }
+    },
+    {
+      "name": "gauss_ply_info",
+      "description": "解析标准 3DGS PLY（ASCII / binary_little_endian / binary_big_endian）：高斯数量、SH 阶数（0–3）、包围盒、尺度（exp）与不透明度（sigmoid）统计、属性完整性校验，输出 JSON。纯标准库。",
+      "entry": "tools/gauss_ply_info.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "input": { "type": "string", "description": "3DGS PLY 文件路径" },
+          "sample": { "type": "integer", "default": 0, "description": "统计采样上限（0 表示全量）" },
+          "output_json": { "type": "string", "description": "可选：将结果 JSON 写入该文件路径" }
+        },
+        "required": ["input"]
+      }
+    },
+    {
+      "name": "gauss_ply_transform",
+      "description": "对 3DGS PLY 施加相似变换并输出新 PLY：包围盒居中对齐参考模型（fit-bbox）、居中到原点、按最大边缩放、绕 Y 轴偏航旋转、平移、统一缩放（同步更新高斯的对数尺度与 wxyz 四元数旋转）。用于照片 3DGS 与现场扫描 3DGS 的空间对齐。",
+      "entry": "tools/gauss_ply_transform.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "input": { "type": "string", "description": "输入 3DGS PLY 路径" },
+          "output": { "type": "string", "description": "输出 PLY 路径（binary_little_endian）" },
+          "fit_bbox_to": { "type": "string", "description": "可选：参考 3DGS PLY，按包围盒等比缩放并中心对齐到该参考模型" },
+          "center_origin": { "type": "boolean", "default": false, "description": "是否先把输入包围盒中心平移到原点" },
+          "scale_to_max_dim": { "type": "number", "description": "可选：按输入包围盒最大边等比缩放到指定尺寸" },
+          "yaw_deg": { "type": "number", "default": 0, "description": "绕 Y 轴偏航旋转角度（度）" },
+          "translate": { "type": "array", "items": { "type": "number" }, "minItems": 3, "maxItems": 3, "description": "平移向量 [tx,ty,tz]" },
+          "scale": { "type": "number", "default": 1, "description": "额外统一缩放系数" }
+        },
+        "required": ["input", "output"]
+      }
+    },
+    {
+      "name": "recon_command",
+      "description": "生成（并可选执行）通用照片/视频 3DGS 重建管线命令（photo3d_recon.py：媒体整理与视频智能抽帧 → COLMAP SfM → 3DGS 训练 → 对齐），校验脚本/COLMAP/输入目录等前置条件，输出命令 JSON。",
+      "entry": "tools/recon_command.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "case_id": { "type": "string", "description": "案件编号（用于产物归档）" },
+          "photos_dir": { "type": "string", "description": "照片/视频目录" },
+          "output_dir": { "type": "string", "description": "重建输出目录" },
+          "colmap_exe": { "type": "string", "description": "COLMAP 可执行文件路径" },
+          "quality": { "type": "string", "enum": ["fast", "standard", "high"], "default": "fast", "description": "重建档位" },
+          "script": { "type": "string", "description": "photo3d_recon.py 路径（默认 scripts/photo3d_recon.py）" },
+          "python": { "type": "string", "description": "带 torch+gsplat 的 Python 解释器（可选）" },
+          "target_ply": { "type": "string", "description": "可选：用于对齐的现场扫描 3DGS PLY" },
+          "use_video_frames": { "type": "boolean", "default": false, "description": "是否对目录内视频智能抽帧参与重建" },
+          "run": { "type": "boolean", "default": false, "description": "是否立即执行（默认仅生成并校验命令）" },
+          "timeout_s": { "type": "integer", "default": 3600, "description": "执行超时秒数（仅 run=true 时生效）" }
+        },
+        "required": ["case_id", "photos_dir", "output_dir"]
+      }
+    }
+  ]
+}

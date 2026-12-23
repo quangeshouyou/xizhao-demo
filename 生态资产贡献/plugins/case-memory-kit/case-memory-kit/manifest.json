@@ -1,0 +1,61 @@
+{
+  "id": "case-memory-kit",
+  "name": "case-memory-kit",
+  "version": "1.0.0",
+  "package_type": "plugin",
+  "display_name": "案件长期记忆与检索工具包",
+  "description": "面向案件长期记忆的离线检索工具包：多字段 BM25F 索引构建、同义词扩展 + 实体加权 + 时间衰减 + MMR 去重的记忆检索、新旧事实冲突检测。",
+  "author": "xizhao-team",
+  "license": "Apache-2.0",
+  "skills": [],
+  "rails": [],
+  "mcps": [],
+  "tools": [
+    {
+      "name": "memory_index",
+      "description": "把案件记忆文档数组（id/title/content/entities/tags/time/facts）构建为可检索索引 JSON：中文单字+二元组分词、英文/数字词、四字段词频与长度、同义词表。纯标准库。",
+      "entry": "tools/memory_index.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "docs": { "type": "string", "description": "文档 JSON 文件路径（数组）或 JSON 字符串" },
+          "synonyms": { "type": "string", "description": "可选：同义词 JSON 文件（词 -> 同义词数组），覆盖默认表" },
+          "output": { "type": "string", "description": "索引输出 JSON 文件路径" }
+        },
+        "required": ["docs", "output"]
+      }
+    },
+    {
+      "name": "memory_search",
+      "description": "检索案件记忆：BM25F（title/entities/tags/content 加权）+ 同义词扩展 + 查询实体精确加权 + 时间衰减（半衰期）+ MMR 多样性去重，返回 Top-K 结果与分数构成、命中词与片段。",
+      "entry": "tools/memory_search.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "index": { "type": "string", "description": "memory_index 生成的索引 JSON 文件路径" },
+          "query": { "type": "string", "description": "查询文本" },
+          "top_k": { "type": "integer", "default": 5, "description": "返回条数" },
+          "half_life_days": { "type": "number", "default": 180, "description": "时间衰减半衰期（天），<=0 关闭衰减" },
+          "mmr_lambda": { "type": "number", "default": 0.75, "description": "MMR 多样性权重（1=不做去重，越小多样性越强）" },
+          "now": { "type": "string", "description": "可选：当前时间（ISO 日期/时间，用于可复现的时效计算）" },
+          "output_json": { "type": "string", "description": "可选：结果写入 JSON 文件" }
+        },
+        "required": ["index", "query"]
+      }
+    },
+    {
+      "name": "memory_conflict",
+      "description": "检测新旧记忆的事实冲突：对新记忆 facts（entity/slot/value/time）与已有记忆 facts 比对，同实体同属性不同取值输出冲突列表（含冲突双方、时间、建议复核），同属性同值视为一致。",
+      "entry": "tools/memory_conflict.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "existing": { "type": "string", "description": "已有记忆索引 JSON 文件路径（memory_index 输出）" },
+          "new_docs": { "type": "string", "description": "待写入的新记忆文档 JSON 文件路径或 JSON 字符串（可含 facts）" },
+          "output_json": { "type": "string", "description": "可选：结果写入 JSON 文件" }
+        },
+        "required": ["existing", "new_docs"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "schema": "xizhao-fixture-1",
+  "case_id": "A2026-065",
+  "category": "qc",
+  "tables": {
+    "cases": [
+      {
+        "id": "A2026-065",
+        "case_no": "A2026-065",
+        "type": "盗窃",
+        "title": "张三盗窃案",
+        "status": "INVESTIGATING",
+        "severity": "NORMAL",
+        "org_id": "org-1",
+        "owner": "张警官",
+        "summary": "2026年1月5日上午，A市B区幸福路12号超市内发生一起盗窃案，犯罪嫌疑人张三因图财，采用撬锁方式进入店内，窃取现金人民币5000元后逃离现场。",
+        "occurred_at": "2026-01-05 08:30:00",
+        "created_at": "2026-01-05 09:00:00"
+      }
+    ],
+    "persons": [],
+    "case_persons": [],
+    "evidence": [],
+    "documents": [],
+    "deadlines": [],
+    "measures": [],
+    "properties": [],
+    "meetings": [
+      {
+        "id": "meet-1",
+        "title": "讯问",
+        "kind": "讯问",
+        "case_id": "A2026-065",
+        "status": "ANALYZED",
+        "created_at": "2026-01-06 10:00:00"
+      }
+    ],
+    "utterances": [
+      {
+        "id": "utt-1",
+        "meeting_id": "meet-1",
+        "speaker": 0,
+        "text": "民警依法告知你的权利和义务，你有权保持沉默，也可以委托律师。",
+        "ms": 0
+      },
+      {
+        "id": "utt-2",
+        "meeting_id": "meet-1",
+        "speaker": 0,
+        "text": "我们不会弄死你，也不会冤枉好人。",
+        "ms": 3000
+      },
+      {
+        "id": "utt-3",
+        "meeting_id": "meet-1",
+        "speaker": 0,
+        "text": "你当时是不是在超市买东西？",
+        "ms": 6000
+      },
+      {
+        "id": "utt-4",
+        "meeting_id": "meet-1",
+        "speaker": 1,
+        "text": "是的，我买了一瓶水。",
+        "ms": 9000
+      }
+    ],
+    "minutes": [],
+    "scene_annotations": [],
+    "scene_models": [],
+    "ingested_files": [],
+    "case_events": [],
+    "agent_suggestions": [],
+    "agent_proposals": [],
+    "kg_facts": []
+  },
+  "inputs": {
+    "agent_codes": [],
+    "qc_rules": true,
+    "meeting_id": null
+  }
+}

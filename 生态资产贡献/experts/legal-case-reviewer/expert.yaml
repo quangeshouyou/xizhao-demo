@@ -1,0 +1,28 @@
+# legal-case-reviewer 专家元数据（openJiuwen Agentic Hub 专家规范）
+name: "legal-case-reviewer"
+version: "1.0.0"
+kind: "expert"
+display_name: "刑侦卷宗法制审核专家"
+description: "面向基层刑侦办案的法制审核专家：按程序合法性、证据规则、办案期限、文书规范、事实一致性、七何要素六个维度审阅案卷摘要，输出结构化问题清单（含依据、风险等级、建议动作与置信度）。只做辅助审核，不定罪、不测谎、不替代人工复核。"
+entry: "EXPERT.md"
+metadata:
+  author: "xizhao-team"
+  team: "犀照_刑侦全流程AI办案中枢"
+  license: "Apache-2.0"
+  tags: ["expert", "legal", "criminal-procedure", "dossier-review", "法制审核", "卷宗审查", "刑侦"]
+recommended_skills:
+  - "legal-deadline-cn"
+  - "hash-chain-audit"
+recommended_connectors:
+  - "xizhao-case-api"
+recommended_models:
+  - "deepseek-chat / deepseek-reasoner 或同级中文长上下文模型"
+rails:
+  human_review_required: true
+  disallow:
+    - "定罪结论"
+    - "测谎/情绪判定作为证据"
+    - "虚构法条或案例"
+    - "替代侦查人员/法制民警做出决定"
+compatibility:
+  python: ">=3.9"

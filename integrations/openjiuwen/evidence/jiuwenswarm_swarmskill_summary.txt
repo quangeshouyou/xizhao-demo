@@ -1,0 +1,67 @@
+JiuwenSwarm 原生 SwarmSkill 真实运行汇总
+============================================================
+运行日期: 2026-12-21 21:34 ~ 21:42 (+08:00，约 7.5 分钟)
+运行时: workswarm 0.2.10（Python 3.12.8）；Web UI http://localhost:5173 集群模式；模型 deepseek-chat；权限 完全访问权限
+团队技能: dossier-six-dim-review-swarm（kind: swarm-skill；JiuwenSwarm 官方规范 5 文件：SKILL.md / roles/ 7 角色 / workflow.md / bind.md / dependencies.yaml；已用官方 validate_swarmskill.py 校验 PASS 0 error 0 warning；已安装到 ~/.jiuwenswarm/agent/workspace/skills/，UI「我的技能」显示为「团队技能·本地：卷宗六维审查团队技能（犀照·刑侦办案）」）
+依赖: xizhao-case-api（MCP stdio，10 个工具；config.yaml mcp.servers），后端为犀照 7.0.2 本机 8766 真实后端
+用户指令: 请使用团队技能 dossier-six-dim-review-swarm（卷宗六维审查团队技能）对案件 A2026-00001（威海港口仓库盗窃案）进行卷宗六维审查：按技能流程经 xizhao-case-api 读取真实案件数据并分派五维专家审查，输出《卷宗六维审查报告》，并注明仅作办案辅助、须人工复核。
+
+团队（TeamLeader 依技能 roles 组建，7 名 Teammate）:
+  @case-data-reader
+  @procedure-reviewer
+  @evidence-reviewer
+  @deadline-document-reviewer
+  @consistency-reviewer
+  @seven-w-reviewer
+  @report-integrator
+
+任务看板: 7 / 7 完成，执行进度 100%
+流程: 数据底稿（case-data-reader）→ 五维并行 findings（程序 / 证据 / 期限与文书 / 一致性 / 七何要素）→ 报告整合（report-integrator）
+
+工具调用统计（日志 Executing tool 行）: 共 191 次
+  tool_call              39
+  view_task              23
+  read_file              20
+  write_file             19
+  skill_tool             16
+  claim_task             14
+  list_files             11
+  send_message           11
+  tool_search            9
+  spawn_teammate         7
+  powershell             7
+  bash                   4
+  grep                   3
+  glob                   2
+  build_team             1
+  view_expert_groups     1
+  create_task            1
+  update_task            1
+  edit_file              1
+  send_file_to_user      1
+  其中 skill_tool 调用 16 次（读取/引用团队技能包内容，确认 SwarmSkill 被实际加载使用）
+
+真实 MCP xizhao-case-api 工具调用（经 tool_call 元工具）: 共 39 次
+  mcp_xizhao-case-api_request                26
+  mcp_xizhao-case-api_case_overview          8
+  mcp_xizhao-case-api_list_cases             2
+  mcp_xizhao-case-api_usage                  2
+  mcp_xizhao-case-api_health                 1
+
+产出物（team-workspace/artifacts/2026-12-21/chat-1/outputs/）:
+  A2026-00001-findings-consistency.json  (16684 bytes)
+  A2026-00001-findings-consistency.md  (11532 bytes)
+  A2026-00001-findings-deadline-document.json  (9257 bytes)
+  A2026-00001-findings-deadline-document.md  (8785 bytes)
+  A2026-00001-findings-evidence.json  (14562 bytes)
+  A2026-00001-findings-evidence.md  (5962 bytes)
+  A2026-00001-findings-procedure.json  (13109 bytes)
+  A2026-00001-findings-procedure.md  (5034 bytes)
+  A2026-00001-findings-seven-w.json  (17997 bytes)
+  A2026-00001-findings-seven-w.md  (10428 bytes)
+  A2026-00001-数据底稿.md  (19272 bytes)
+  卷宗六维审查报告-A2026-00001.md  (55526 bytes)
+
+最终交付件: 卷宗六维审查报告-A2026-00001.md（55,526 字节，349 行）——含首尾声明（仅作办案辅助、须人工复核）、三档数据可得性标注、
+案件基本信息、六维审查分章、专家表述冲突保留两说清单、跨维度风险清单（high/medium/low）、优先补正建议、数据限制与审查局限。
+日志时间范围: 2026-12-21 21:32:25 ~ 2026-12-21 21:44:29

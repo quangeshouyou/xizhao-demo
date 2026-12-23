@@ -1,0 +1,22 @@
+# case-insight-kit 插件元数据（openJiuwen Agentic Hub 插件规范）
+# 注意：所有字符串字段均使用引号包裹，避免 YAML 解析歧义。
+name: "case-insight-kit"
+version: "1.0.0"
+display_name: "案件健康度与串并研判工具包"
+description: "面向案件研判的离线分析工具包：案卷健康度评分（证据完整性/证据链连续性/文书规范/期限合规与问题清单）、跨案串并相似度（手机号/车牌/人员/地址/物品/时间加权匹配与依据）、假设推演排序（先验 + 支持/反驳证据可靠性加权更新与归一化）。纯 Python 标准库实现、可离线运行；来源为犀照自研健康度、跨案串并与假设沙盘模块。"
+runtime:
+  type: "agent-plugin"
+metadata:
+  author: "xizhao-team"
+  license: "Apache-2.0"
+  tags:
+    - "case-analysis"
+    - "evidence-health"
+    - "cross-case"
+    - "hypothesis"
+    - "串并案"
+    - "假设推演"
+    - "案件健康度"
+    - "犀照"
+compatibility:
+  python: ">=3.9"

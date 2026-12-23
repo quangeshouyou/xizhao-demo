@@ -1,0 +1,16 @@
+{
+  "case_id": "A2026-072",
+  "category": "proposal",
+  "expect": {
+    "proposal_expectations": [
+      {
+        "id": "prop-3",
+        "status": "rejected",
+        "tool": "complete_deadline",
+        "case_id": "A2026-072",
+        "result_contains": "拒绝"
+      }
+    ],
+    "proposal_invariants": true
+  }
+}

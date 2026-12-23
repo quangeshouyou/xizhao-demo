@@ -1,0 +1,21 @@
+{
+  "case_id": "A2026-040",
+  "category": "consistency",
+  "expect": {
+    "review_rules": [
+      {
+        "rule_id": "CONS_ACTION_NO_OWNER",
+        "severity": "warning",
+        "entity_id": "meet-1"
+      }
+    ],
+    "forbidden_rules": [
+      "CONS_MINUTES_MISSING",
+      "CONS_ACTION_NO_DUE",
+      "CONS_ACTION_INCONSISTENT",
+      "CONS_ROLE_NO_SUSPECT"
+    ],
+    "case_score_min": 95,
+    "case_score_max": 100
+  }
+}

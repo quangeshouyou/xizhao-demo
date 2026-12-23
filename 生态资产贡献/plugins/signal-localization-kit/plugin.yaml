@@ -1,0 +1,23 @@
+# signal-localization-kit 插件元数据（openJiuwen Agentic Hub 插件规范）
+name: "signal-localization-kit"
+version: "1.1.0"
+display_name: "应急无线信号定位工具包（RSSI 测距/多站交叉 · 指纹 kNN · ARPA 预测）"
+description: "应急无线信号定位离线算法工具（纯 Python 标准库）：rssi_localize（RSSI→距离、锚点最小二乘自校准、双站圆交会候选/多站 Gauss-Newton 加权最小二乘）、fingerprint_match（RSSI 信号指纹 top-k 加权 kNN 定位与不确定度）、arpa_cpa（目标速度/航向/预测位置与观察者 CPA/TCPA 避碰风险）、fusion_tracker（多次采样中值、RANSAC/Huber 离群剔除、墙体衰减迭代、硬件测距、网格贝叶斯融合与连续跟踪先验）。通用可复用：搜救、消防、室内定位、人员/设备搜寻均可使用；源自犀照自研 /sigloc/solve 求解器。"
+runtime:
+  type: "agent-plugin"
+metadata:
+  author: "xizhao-team"
+  license: "Apache-2.0"
+  tags:
+    - "emergency-rescue"
+    - "rssi-localization"
+    - "multilateration"
+    - "fingerprint"
+    - "arpa"
+    - "cpa-tcpa"
+    - "定位"
+    - "搜救"
+    - "应急"
+    - "犀照"
+compatibility:
+  python: ">=3.9"

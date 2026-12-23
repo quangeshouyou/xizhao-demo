@@ -1,0 +1,25 @@
+{
+  "case_id": "A2026-050",
+  "category": "facts",
+  "expect": {
+    "review_rules": [
+      {
+        "rule_id": "FACT_MISSING_WHY",
+        "severity": "warning"
+      },
+      {
+        "rule_id": "FACT_MISSING_OBJECT",
+        "severity": "warning"
+      }
+    ],
+    "forbidden_rules": [
+      "FACT_MISSING_WHEN",
+      "FACT_MISSING_WHERE",
+      "FACT_MISSING_WHO",
+      "FACT_MISSING_WHAT",
+      "FACT_MISSING_HOW"
+    ],
+    "case_score_min": 75,
+    "case_score_max": 90
+  }
+}

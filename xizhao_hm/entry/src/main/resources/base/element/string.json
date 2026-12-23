@@ -1,0 +1,10 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "犀照鸿蒙 PC 端主模块" },
+    { "name": "entryability_desc", "value": "犀照 · 刑侦全流程 AI 办案中枢" },
+    { "name": "app_name", "value": "犀照" },
+    { "name": "perm_camera_reason", "value": "用于会议扫描、现场照相与视频采集" },
+    { "name": "perm_mic_reason", "value": "用于会议录音、实时转写与声纹分析" },
+    { "name": "perm_capture_reason", "value": "用于宿主电脑感知：屏幕截图与界面视觉理解（仅本机处理）" }
+  ]
+}

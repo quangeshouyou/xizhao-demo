@@ -1,0 +1,19 @@
+{
+  "case_id": "A2026-022",
+  "category": "deadline",
+  "expect": {
+    "review_rules": [
+      {
+        "rule_id": "DL_DUPLICATE_NODE",
+        "severity": "warning",
+        "entity_id": "dl-2"
+      }
+    ],
+    "forbidden_rules": [
+      "DL_OVERDUE",
+      "DL_NO_LEGAL_BASIS"
+    ],
+    "case_score_min": 95,
+    "case_score_max": 100
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "case_id": "A2026-070",
+  "category": "proposal",
+  "expect": {
+    "proposal_expectations": [
+      {
+        "id": "prop-1",
+        "status": "pending",
+        "tool": "evidence_transition",
+        "case_id": "A2026-070",
+        "args_contains": "\"to\":\"SEALED\""
+      }
+    ],
+    "proposal_invariants": true
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "case_id": "A2026-002",
+  "category": "procedure",
+  "expect": {
+    "review_rules": [
+      {
+        "rule_id": "PROC_CASE_NO_MISSING",
+        "severity": "critical",
+        "entity_id": "A2026-002"
+      }
+    ],
+    "forbidden_rules": [
+      "PROC_CASE_TITLE_MISSING",
+      "EVID_MISSING_HASH",
+      "FACT_MISSING_WHEN"
+    ],
+    "case_score_min": 90,
+    "case_score_max": 100
+  }
+}

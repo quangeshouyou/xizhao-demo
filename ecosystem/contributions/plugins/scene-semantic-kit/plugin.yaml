@@ -1,0 +1,21 @@
+# scene-semantic-kit 插件元数据（openJiuwen Agentic Hub 插件规范）
+# 注意：所有字符串字段均使用引号包裹，避免 YAML 解析歧义。
+name: "scene-semantic-kit"
+version: "1.0.0"
+display_name: "3D 场景语义操控工具包"
+description: "把自然语言现场指令（高亮/隐藏/只显示/聚焦/透明度/标记物证/取消标记/复位等）解析为结构化 3D 场景动作计划，并在场景对象 JSON 上真实执行、记录可追溯审计；支持房间/对象/类型/楼层多级目标匹配与未匹配项提示。纯 Python 标准库实现、可离线运行；来源为犀照自研 3D 场景语义交互层（语音/文字指认、空间指代、物证锚点绑定）。"
+runtime:
+  type: "agent-plugin"
+metadata:
+  author: "xizhao-team"
+  license: "Apache-2.0"
+  tags:
+    - "3d-scene"
+    - "semantic-control"
+    - "scene-graph"
+    - "evidence-marker"
+    - "语义操控"
+    - "现场3D"
+    - "犀照"
+compatibility:
+  python: ">=3.9"

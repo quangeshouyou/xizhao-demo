@@ -1,0 +1,23 @@
+# meeting-audio-transcribe-kit 插件元数据（openJiuwen Agentic Hub 插件规范）
+# 注意：所有字符串字段均使用引号包裹，避免 YAML 解析歧义。
+name: "meeting-audio-transcribe-kit"
+version: "1.0.0"
+display_name: "会议音轨提取与转写工具包"
+description: "从会议录音或现场视频中提取音轨（视频/音频 → 16kHz 单声道 PCM WAV），并调用语音识别输出转写文本。WAV 输入纯 Python 标准库处理，视频/压缩音频经 ffmpeg 抽轨；来源为犀照桌面端与闻简（HarmonyOS）已落地的音轨提取转写能力。统一输出 JSON，便于智能体写入会议/审讯转写。"
+runtime:
+  type: "agent-plugin"
+metadata:
+  author: "xizhao-team"
+  license: "Apache-2.0"
+  tags:
+    - "meeting"
+    - "audio"
+    - "transcribe"
+    - "asr"
+    - "wav"
+    - "会议转写"
+    - "音轨提取"
+    - "犀照"
+    - "闻简"
+compatibility:
+  python: ">=3.9"

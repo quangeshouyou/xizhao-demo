@@ -1,0 +1,59 @@
+{
+  "id": "sign-language-3d-kit",
+  "name": "sign-language-3d-kit",
+  "version": "1.0.0",
+  "package_type": "plugin",
+  "display_name": "手语 3D 数字人工具包（gloss 校验 / 拼音指语 / 词典校验）",
+  "description": "手语句子级 3D 数字人配套离线工具：validate_gloss 校验中文→手语 gloss JSON（type/emotion/长度/计数），fingerspell 将拼音归一为字母指语序列并校验非法字符，dict_validate 校验手语词典 JSON/CSV 导入（重复/缺拼音/非法字符）。纯 Python 标准库、可离线运行。",
+  "author": "xizhao-team",
+  "license": "Apache-2.0",
+  "skills": [],
+  "rails": [],
+  "mcps": [],
+  "tools": [
+    {
+      "name": "validate_gloss",
+      "description": "校验中文→手语 gloss JSON 是否符合约定 schema：支持 {\"gloss\":[...]} 或数组；检查 word 非空/长度、type∈sign|fingerspell|number|name|unknown、emotion∈neutral|question|negation|emphasis、条目数上限 40、空 gloss；输出 type/emotion 计数与 issues 列表（ok=false 时退出码 1）。",
+      "entry": "tools/validate_gloss.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "gloss": { "type": "string", "description": "gloss JSON（文件路径或 JSON 字符串）" },
+          "request": { "type": "string", "description": "可选统一请求体 JSON（文件路径或 JSON 字符串），含 gloss/text" },
+          "output_json": { "type": "string", "description": "可选：将结果 JSON 写入该文件路径" }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "fingerspell",
+      "description": "将词/拼音转换为字母指语序列：接受 --word + --pinyin 或 --items JSON 数组 [{word,pinyin}]；归一拼音（小写、去空白与声调数字、ü→v、忽略分隔符），校验非法字符并输出 letters 数组与数量。不内置中文→拼音词典，调用方需提供拼音。",
+      "entry": "tools/fingerspell.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "word": { "type": "string", "description": "词语（可选，需同时给 pinyin）" },
+          "pinyin": { "type": "string", "description": "拼音（如 dongmen / dōngmén 的字母形式）" },
+          "items": { "type": "string", "description": "JSON 数组（文件路径或字符串）：[{\"word\":\"东门\",\"pinyin\":\"dongmen\"}]" },
+          "output_json": { "type": "string", "description": "可选：将结果 JSON 写入该文件路径" }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "dict_validate",
+      "description": "校验手语词典 JSON/CSV 导入数据：解析数组/{words}/{data} 或 CSV（表头 word,pinyin,category,desc，支持引号/BOM）；检查 word 非空/超长、批内及与已有词去重、缺拼音、拼音非法字符；输出统计与 issues。",
+      "entry": "tools/dict_validate.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "dict": { "type": "string", "description": "词典数据（文件路径或 JSON/CSV 字符串）" },
+          "format": { "type": "string", "description": "auto|json|csv（默认 auto）" },
+          "existing": { "type": "string", "description": "可选：已有词 JSON 数组或逗号分隔词表（用于去重比对）" },
+          "output_json": { "type": "string", "description": "可选：将结果 JSON 写入该文件路径" }
+        },
+        "required": ["dict"]
+      }
+    }
+  ]
+}

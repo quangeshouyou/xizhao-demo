@@ -1,0 +1,19 @@
+{
+  "case_id": "A2026-042",
+  "category": "consistency",
+  "expect": {
+    "review_rules": [
+      {
+        "rule_id": "CONS_ROLE_NO_SUSPECT",
+        "severity": "warning"
+      }
+    ],
+    "forbidden_rules": [
+      "CONS_ROLE_NO_WITNESS",
+      "CONS_ROLE_NO_VICTIM",
+      "CONS_ACTION_NO_OWNER"
+    ],
+    "case_score_min": 95,
+    "case_score_max": 100
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "title": "犀照办案 API 连接器授权",
+  "title_en": "Xizhao Case API Connector Authorization",
+  "description": "填写犀照同步令牌（桌面端 设置→同步与令牌）与后端地址；仅保存在本机。",
+  "description_en": "Enter the Xizhao sync token (Settings → Sync & Token) and backend URL. Stored locally only.",
+  "fields": [
+    {
+      "key": "XIZHAO_SYNC_TOKEN",
+      "label": "同步令牌",
+      "label_en": "Sync Token",
+      "type": "password",
+      "required": true,
+      "placeholder": "输入犀照同步令牌 X-Sync-Token",
+      "placeholder_en": "Enter X-Sync-Token",
+      "description": "在犀照「设置 → 同步与令牌」中查看",
+      "description_en": "Find it in Xizhao Settings → Sync & Token"
+    },
+    {
+      "key": "XIZHAO_BASE",
+      "label": "后端地址",
+      "label_en": "Backend URL",
+      "type": "text",
+      "required": false,
+      "placeholder": "http://127.0.0.1:8766",
+      "placeholder_en": "http://127.0.0.1:8766",
+      "description": "犀照本机 Agent API 地址（默认 http://127.0.0.1:8766）",
+      "description_en": "Local Xizhao Agent API base URL"
+    },
+    {
+      "key": "XIZHAO_USER",
+      "label": "登录账号（可选）",
+      "label_en": "Username (optional)",
+      "type": "text",
+      "required": false,
+      "placeholder": "admin",
+      "placeholder_en": "admin",
+      "description": "可选：用于自动登录获取 X-Auth-Token",
+      "description_en": "Optional: for automatic login"
+    },
+    {
+      "key": "XIZHAO_PASSWORD",
+      "label": "登录密码（可选）",
+      "label_en": "Password (optional)",
+      "type": "password",
+      "required": false,
+      "placeholder": "登录密码",
+      "placeholder_en": "Password",
+      "description": "可选：用于自动登录",
+      "description_en": "Optional: for automatic login"
+    }
+  ]
+}

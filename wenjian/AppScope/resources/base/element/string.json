@@ -1,0 +1,6 @@
+{
+  "string": [
+    { "name": "app_name", "value": "闻简" },
+    { "name": "app_desc", "value": "闻简：多Agent协同的实时会议智能体" }
+  ]
+}

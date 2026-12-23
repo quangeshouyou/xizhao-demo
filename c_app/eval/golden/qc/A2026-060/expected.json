@@ -1,0 +1,18 @@
+{
+  "case_id": "A2026-060",
+  "category": "qc",
+  "expect": {
+    "qc_alerts": [
+      {
+        "ruleId": "QC_LEADING_QUESTION",
+        "utteranceId": "utt-3"
+      }
+    ],
+    "forbidden_qc_alerts": [
+      "QC_RIGHT_NOT_NOTIFIED",
+      "QC_COERCION_PROMISE",
+      "QC_THREAT_LANGUAGE",
+      "QC_REPEAT_QUESTION"
+    ]
+  }
+}

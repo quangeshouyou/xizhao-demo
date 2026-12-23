@@ -1,0 +1,11 @@
+{
+  "modelVersion": "6.0.0",
+  "name": "xizhao-pc",
+  "version": "7.0.0",
+  "description": "犀照 · 刑侦全流程 AI 办案中枢（HarmonyOS PC / 2in1）",
+  "main": "",
+  "author": "xizhao",
+  "license": "Apache-2.0",
+  "dependencies": {},
+  "devDependencies": {}
+}

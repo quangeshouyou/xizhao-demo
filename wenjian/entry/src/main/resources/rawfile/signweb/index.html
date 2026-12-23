@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>闻简 · 手语识别</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: #f5f7fb; color: #0b1220; font-family: system-ui, "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; }
+  body { padding: 6px 10px 20px; max-width: 560px; margin: 0 auto; }
+  .card { background: rgba(255,255,255,0.86); border: 1px solid rgba(15,23,42,0.08); border-radius: 14px; padding: 8px 10px; margin-bottom: 8px; box-shadow: 0 4px 14px rgba(15,23,42,0.06); }
+  .card h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: #0b1220; }
+  .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 5px 0; }
+  .grow { flex: 1; min-width: 0; }
+  .btn { border: 0; border-radius: 10px; padding: 7px 12px; font-size: 13px; font-weight: 500; background: #2f6bff; color: #fff; cursor: pointer; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn.gray { background: #fff; color: #0b1220; border: 1px solid rgba(15,23,42,0.12); }
+  .btn.cyan { background: #06b6d4; }
+  .btn.purple { background: #7c5cff; }
+  .btn.warn { background: #ef4444; }
+  .btn.small { padding: 5px 10px; font-size: 12px; border-radius: 9px; }
+  .input { width: 100%; height: 40px; border-radius: 10px; border: 1px solid rgba(15,23,42,0.12); background: #fff; padding: 0 10px; font-size: 15px; color: #0b1220; outline: none; }
+  .muted { color: #5b6b82; font-size: 11px; line-height: 1.45; }
+  .tiny { color: #94a3b8; font-size: 11px; line-height: 1.5; }
+  .err { color: #ef4444; font-size: 11px; line-height: 1.45; word-break: break-all; }
+  .ok { color: #10b981; }
+  .pill { display: inline-block; background: #eef3fb; color: #2f6bff; border-radius: 999px; padding: 2px 9px; font-size: 11px; margin-right: 4px; }
+  #camWrap { position: relative; width: 100%; height: 104px; background: #0b1220; border-radius: 12px; overflow: hidden; }
+  #camWrap canvas { display: block; width: 100%; height: 100%; object-fit: contain; background: #0b1220; }
+  #camEmpty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 13px; text-align: center; padding: 12px; pointer-events: none; }
+  #camEmpty.hidden { display: none; }
+  #resBox { background: #0b1220; color: #e8f1f5; border-radius: 12px; padding: 8px 10px; font-size: 13px; line-height: 1.8; min-height: 86px; }
+  #resBox b { color: #7fe7d0; }
+  .tag { display: inline-block; background: #14323f; border: 1px solid #2f6a80; border-radius: 6px; padding: 1px 7px; margin: 2px 4px 2px 0; font-size: 12px; }
+  .wordlist { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .wordlist .btn { padding: 5px 10px; font-size: 12px; border-radius: 9px; background: #fff; color: #0b1220; border: 1px solid rgba(15,23,42,0.12); }
+  .tplRow { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 4px 0; border-bottom: 1px dashed rgba(15,23,42,0.08); font-size: 13px; }
+  .tplRow:last-child { border-bottom: none; }
+  .badge { font-size: 11px; border-radius: 5px; padding: 0 5px; background: #e8f7f2; color: #0e8f6f; margin-left: 4px; }
+  #avCanvas { display: block; width: 100%; max-width: 300px; height: auto; margin: 4px auto 0; background: #eef3fb; border-radius: 12px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h3>手语识别（摄像头 · 本地离线模型）</h3>
+    <div id="camWrap">
+      <canvas id="preview" width="480" height="360"></canvas>
+      <div id="camEmpty">摄像头未启动<br>点击下方「启动摄像头」</div>
+    </div>
+    <video id="cam" playsinline muted autoplay style="display:none"></video>
+    <div class="row">
+      <button class="btn" id="btnStart">启动摄像头</button>
+      <button class="btn gray" id="btnStop" disabled>停止摄像头</button>
+      <span class="muted grow" id="camState">模型与词典准备中…</span>
+    </div>
+    <div id="camErr" class="err"></div>
+    <div class="muted" style="margin-top:2px">手语词仅从「已模板绑定」的词典词模板中识别；未绑定或未达阈值时明确显示未识别，不猜测。静态/双手/动作实时参考。</div>
+  </div>
+
+  <div class="card">
+    <h3>识别结果（实时）</h3>
+    <div id="resBox"><b>手语词：</b>—（尚未检测）</div>
+    <div class="row">
+      <button class="btn cyan" id="btnPush" disabled>把识别结果传回闻简</button>
+      <span class="muted grow" id="pushState">识别到稳定词后也可自动回传</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>手势模板校准（词典词目 → 手势模板，本地保存）</h3>
+    <div class="row">
+      <input class="input grow" id="teachWord" placeholder="输入词典词目，如：你好 / 谢谢 / 报警" autocomplete="off">
+      <button class="btn gray small" id="btnFind">查词</button>
+    </div>
+    <div id="dictHits" class="wordlist"></div>
+    <div class="row">
+      <button class="btn purple" id="btnTeach">开始校准（录制 2 秒）</button>
+      <span class="muted grow" id="teachState">先在词典中确认词目，再启动摄像头，把手放在镜头内依次做出该词手势。</span>
+    </div>
+    <div class="muted" style="margin-top:6px">已绑定模板：<span id="tplCount">0</span> 个</div>
+    <div id="tplList"></div>
+    <div class="row">
+      <button class="btn gray small" id="btnSelfTest">引擎自检（合成关键点，不采集摄像头）</button>
+      <span class="muted grow" id="selfTestState">用于验证「模板绑定 → 模板匹配 → 回传闻简」链路；使用合成关键点后自动清理，不参与摄像头识别。</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>手语动作示意（2D 简化示意，非官方标准动作库）</h3>
+    <div class="row">
+      <span class="pill" id="avWord">未选择词</span>
+      <span class="muted grow" id="avDesc">点击词典词或识别到的词查看动作说明</span>
+    </div>
+    <div class="muted" id="avSteps"></div>
+    <canvas id="avCanvas" width="340" height="230"></canvas>
+    <div class="tiny">以上示意基于《通用手语词典》公开衍生词表与示意动作模板，仅供辅助沟通参考；复杂语义请人工确认。</div>
+  </div>
+
+  <script src="sign_dictionary_data.js"></script>
+  <script src="sign_dictionary.js"></script>
+  <script src="sign_avatar_data.js"></script>
+  <script src="assets/mp/vision_bundle_classic.js"></script>
+  <script src="assets/mp/wasm/vision_wasm_internal.js"></script>
+  <script>
+  /* ===== ArkWeb resource 页面本地模型加载垫片 =====
+   * 闻简 ArkWeb 以 resource://rawfile 承载本页（origin 为 null）：
+   *  - 动态 import / crossorigin 脚本 / fetch / XHR 均会被 CORS 拦截；
+   *  - 相对路径的经典 <script src> 可以正常加载。
+   * 因此：wasm 加载器 JS 通过经典 script 预加载为全局 ModuleFactory（见上方）；
+   * MediaPipe 之后创建的 loader <script> 由本垫片代为完成 load 事件；
+   * wasm 二进制以内嵌 base64 经典脚本延迟加载，解码后通过 fetch 垫片返回 Response。
+   * 仅适配本地模型加载方式，不改变识别逻辑与数据。 */
+  (function () {
+    'use strict';
+    var origCreateElement = document.createElement.bind(document);
+    window.__xzOrigCreateElement = origCreateElement;
+    function isMpLoaderSrc(s) {
+      return /vision_wasm(?:_nosimd)?_internal\.js(\?.*)?$/i.test(String(s || ''));
+    }
+    var realCreate = document.createElement.bind(document);
+    document.createElement = function (tag, options) {
+      var t = String(tag || '').toLowerCase();
+      if (t === 'script') {
+        var fake = {
+          __xzShimScript: true, _src: '', crossOrigin: '', _ls: {},
+          addEventListener: function (type, cb) { (this._ls[type] = this._ls[type] || []).push(cb); },
+          removeEventListener: function () {},
+          setAttribute: function (k, v) { if (k === 'src') this._src = String(v); },
+          getAttribute: function (k) { return k === 'src' ? this._src : null; }
+        };
+        Object.defineProperty(fake, 'src', {
+          get: function () { return this._src; },
+          set: function (v) { this._src = String(v); },
+          configurable: true
+        });
+        return fake;
+      }
+      return realCreate(tag, options);
+    };
+    var body = document.body;
+    var origAppend = body.appendChild.bind(body);
+    body.appendChild = function (node) {
+      if (node && node.__xzShimScript) {
+        var src = node._src || '';
+        setTimeout(function () {
+          if (isMpLoaderSrc(src) && typeof window.ModuleFactory === 'function') {
+            var cbs = node._ls['load'] || [];
+            for (var i = 0; i < cbs.length; i++) { try { cbs[i]({ type: 'load', target: node }); } catch (e) {} }
+          } else {
+            var eb = node._ls['error'] || [];
+            for (var j = 0; j < eb.length; j++) { try { eb[j]({ type: 'error', target: node }); } catch (e) {} }
+          }
+        }, 0);
+        return node;
+      }
+      return origAppend(node);
+    };
+    var wasmCache = null;
+    var modelCache = null;
+    function decodeB64(b64) {
+      var bin = atob(b64);
+      var len = bin.length;
+      var out = new Uint8Array(len);
+      for (var i = 0; i < len; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+    window.__xzGetWasmBinary = function () {
+      if (wasmCache) return wasmCache;
+      if (!window.XZ_VISION_WASM_SIMD_B64) return null;
+      wasmCache = decodeB64(window.XZ_VISION_WASM_SIMD_B64);
+      return wasmCache;
+    };
+    window.__xzGetModelBinary = function () {
+      if (modelCache) return modelCache;
+      if (!window.XZ_HAND_MODEL_B64) return null;
+      modelCache = decodeB64(window.XZ_HAND_MODEL_B64);
+      return modelCache;
+    };
+    function ensureScript(src, cb) {
+      var s = origCreateElement('script');
+      s.src = src;
+      s.onload = function () { cb(true); };
+      s.onerror = function () { cb(false); };
+      document.head.appendChild(s);
+    }
+    window.__xzEnsureModelData = function (cb) {
+      function step2() {
+        if (window.XZ_HAND_MODEL_B64) { cb(true); return; }
+        ensureScript('assets/mp/hand_landmarker_b64.js', function (ok) { cb(ok && !!window.XZ_HAND_MODEL_B64); });
+      }
+      if (window.XZ_VISION_WASM_SIMD_B64) { step2(); return; }
+      ensureScript('assets/mp/wasm/vision_wasm_internal_wasm_b64.js', function (ok) {
+        if (!ok) { cb(false); return; }
+        step2();
+      });
+    };
+    window.__xzSimdSupported = function () {
+      try {
+        return WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 96, 0, 1, 123, 3, 2, 1, 0, 10, 10, 1, 8, 0, 65, 0, 253, 15, 253, 98, 11]));
+      } catch (e) { return false; }
+    };
+    function makeFakeResponse(bin, mime) {
+      try {
+        return Promise.resolve(new Response(bin, { status: 200, headers: { 'Content-Type': mime } }));
+      } catch (e3) {
+        return Promise.resolve({
+          ok: true, status: 200,
+          arrayBuffer: function () { return Promise.resolve(bin.buffer.slice(bin.byteOffset || 0, (bin.byteOffset || 0) + bin.byteLength)); }
+        });
+      }
+    }
+    var origFetch = window.fetch ? window.fetch.bind(window) : null;
+    window.fetch = function (input, init) {
+      var url = '';
+      try { url = (typeof input === 'string') ? input : ((input && input.url) || ''); } catch (e) {}
+      if (/\.wasm(\?|#|$)/i.test(url)) {
+        var bin = null;
+        try { bin = window.__xzGetWasmBinary(); } catch (e2) {}
+        if (bin) {
+          return makeFakeResponse(bin, 'application/wasm');
+        }
+      }
+      if (/hand_landmarker\.task(\?|#|$)/i.test(url)) {
+        var model = null;
+        try { model = window.__xzGetModelBinary(); } catch (e4) {}
+        if (model) {
+          return makeFakeResponse(model, 'application/octet-stream');
+        }
+      }
+      if (origFetch) return origFetch(input, init);
+      return Promise.reject(new Error('fetch unavailable'));
+    };
+  })();
+  </script>
+  <script src="multimodal_gesture.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    var G = window;
+    var $ = function (id) { return document.getElementById(id); };
+    var elCam = $('cam'), elPreview = $('preview');
+    var elCamState = $('camState'), elCamErr = $('camErr'), elCamEmpty = $('camEmpty');
+    var elRes = $('resBox'), elPushState = $('pushState');
+    var elTeachWord = $('teachWord'), elTeachState = $('teachState'), elDictHits = $('dictHits');
+    var elTplCount = $('tplCount'), elTplList = $('tplList');
+    var elAvWord = $('avWord'), elAvDesc = $('avDesc'), elAvSteps = $('avSteps'), elAvCanvas = $('avCanvas');
+    var btnStart = $('btnStart'), btnStop = $('btnStop'), btnPush = $('btnPush'), btnTeach = $('btnTeach'), btnFind = $('btnFind');
+
+    var STATE = {
+      status: '准备中', error: '', camActive: false, camStarting: false,
+      phrase: '', hands: 0, templates: 0, dictCount: 0, lastRecognized: null,
+      lastTeach: '', lastUpdate: Date.now()
+    };
+    var session = null, lastResult = null;
+    var teach = { active: false, word: '', t0: 0, t1: 0, frames: [] };
+    var lastAutoPhrase = '', phraseStable = 0, lastPushAt = 0;
+    var MANUAL_LABEL = null;
+
+    function setStatus(s, isErr) {
+      STATE.status = String(s || '');
+      STATE.error = isErr ? String(s || '') : '';
+      STATE.lastUpdate = Date.now();
+    }
+    function bridgeSend(type, data) {
+      try {
+        if (G.xzNative && typeof G.xzNative.post === 'function') {
+          G.xzNative.post(String(type), JSON.stringify(data || {}));
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+    function listTplSafe() {
+      try { return G.XZMultimodalGesture ? G.XZMultimodalGesture.listTemplates() : []; } catch (e) { return []; }
+    }
+
+    /* ================= 词典状态 ================= */
+    var dict = G.XZSignDictionary || null;
+    STATE.dictCount = dict ? dict.count : 0;
+    if (dict && dict.count > 0) {
+      setStatus('词典已加载（' + dict.count + ' 词）· 模型待启动');
+    } else {
+      setStatus('词典未加载（请检查 sign_dictionary*.js）', true);
+    }
+
+    /* ================= 摄像头会话 ================= */
+    function modelBaseAbs() {
+      try {
+        var u = new URL('./assets/mp/', location.href);
+        return String(u.href).replace(/\/+$/, '');
+      } catch (e) {
+        return './assets/mp';
+      }
+    }
+    function createCamSession() {
+      var G2 = G.XZMultimodalGesture;
+      if (!G2) { return null; }
+      session = G2.createSession({
+        videoEl: elCam, canvasEl: elPreview,
+        modelBase: modelBaseAbs(), numHands: 2, timelineMaxMs: 7000
+      });
+      session.onResult(onResult);
+      return session;
+    }
+
+    async function startCamera() {
+      if (STATE.camActive || STATE.camStarting) return;
+      var G2 = G.XZMultimodalGesture;
+      if (!G2) { setStatus('手势引擎未加载（multimodal_gesture.js 缺失）', true); elCamErr.textContent = STATE.error; return; }
+      STATE.camStarting = true;
+      btnStart.disabled = true; btnStop.disabled = false;
+      elCamErr.textContent = '';
+      elCamState.textContent = '正在加载本地手部模型…';
+      setStatus('正在加载本地手部模型（离线）…');
+      try {
+        if (G.__xzSimdSupported && !G.__xzSimdSupported()) {
+          throw new Error('当前 WebView 不支持 WebAssembly SIMD，无法运行本地手部模型');
+        }
+        if (G.__xzEnsureModelData) {
+          setStatus('正在加载本地手部模型数据（离线，首次约需数秒）…');
+          elCamState.textContent = '正在加载本地模型数据…';
+          var dataOk = await new Promise(function (resolve) { G.__xzEnsureModelData(function (ok) { resolve(ok); }); });
+          if (!dataOk) {
+            throw new Error('本地模型数据加载失败（rawfile/signweb/assets/mp 缺失）');
+          }
+          var wasmBin = G.__xzGetWasmBinary ? G.__xzGetWasmBinary() : null;
+          var modelBin = G.__xzGetModelBinary ? G.__xzGetModelBinary() : null;
+          if (!wasmBin || !modelBin) {
+            throw new Error('本地模型数据解码失败');
+          }
+        }
+        setStatus('正在申请摄像头并初始化手部关键点模型…');
+        elCamState.textContent = '正在启动摄像头与本地模型…';
+        if (!session) createCamSession();
+        await session.start();
+        STATE.camActive = true; STATE.camStarting = false;
+        elCamEmpty.classList.add('hidden');
+        btnStart.disabled = true; btnStop.disabled = false;
+        var st = session.getState ? session.getState() : {};
+        var camTxt = '摄像头运行中' + (st.cpuMode ? '（CPU 模式）' : '（GPU 模式）');
+        elCamState.textContent = camTxt + ' · 模板 ' + listTplSafe().length + ' 个';
+        setStatus(camTxt);
+      } catch (e) {
+        STATE.camActive = false; STATE.camStarting = false;
+        btnStart.disabled = false; btnStop.disabled = true;
+        var msg = (e && e.message) ? String(e.message) : (typeof e === 'string' ? e : (function () {
+          try { return JSON.stringify(e); } catch (e2) { return String(e); }
+        })());
+        if (/Permission|NotAllowed|denied|拒绝|权限/i.test(msg)) {
+          msg = '摄像头权限被拒绝或不可用：' + msg;
+        }
+        elCamErr.textContent = '摄像头/模型启动失败：' + msg;
+        elCamState.textContent = '摄像头未启动';
+        setStatus('摄像头启动失败：' + msg, true);
+        try { if (session && session.stop) session.stop(); } catch (e2) {}
+      }
+    }
+    function stopCamera() {
+      if (session && session.stop) { try { session.stop(); } catch (e) {} }
+      STATE.camActive = false; STATE.camStarting = false;
+      STATE.hands = 0;
+      btnStart.disabled = false; btnStop.disabled = true;
+      elCamEmpty.classList.remove('hidden');
+      elCamState.textContent = '摄像头已停止';
+      setStatus('摄像头已停止');
+      try {
+        var ctx = elPreview.getContext('2d');
+        ctx.clearRect(0, 0, elPreview.width, elPreview.height);
+      } catch (e3) {}
+    }
+
+    /* ================= 结果渲染 ================= */
+    function confPct(c) { return Math.round((c || 0) * 100) + '%'; }
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+      });
+    }
+    function onResult(r) {
+      if (!r) return;
+      lastResult = r;
+      var G2 = G.XZMultimodalGesture;
+      var LABEL_ZH = (G2 && G2.LABEL_ZH) || {};
+      var ACTION_ZH = (G2 && G2.ACTION_ZH) || {};
+      STATE.hands = (r.hands || []).length;
+      var html = '';
+      var sv = r.staticVote || {};
+      if (sv.ok) html += '<div><b>静态手势：</b>' + esc(LABEL_ZH[sv.label] || sv.label) + '（' + confPct(sv.confidence) + '，票 ' + sv.count + '/' + sv.total + '）</div>';
+      else if (r.statics && r.statics.length) html += '<div><b>静态手势：</b>识别中（' + esc(LABEL_ZH[r.statics[0].label] || r.statics[0].label) + '，' + confPct(r.statics[0].confidence) + '）</div>';
+      else html += '<div><b>静态手势：</b>未检测到手</div>';
+      if (r.twoHand) html += '<div><b>双手：</b>' + esc(r.twoHand.hint || LABEL_ZH[r.twoHand.label] || r.twoHand.label) + '（' + confPct(r.twoHand.confidence) + '）</div>';
+      if (r.motion && r.motion.actions && r.motion.actions.length) {
+        var acts = r.motion.actions.map(function (a) {
+          return '<span class="tag">' + esc(ACTION_ZH[a.label] || a.label) + (a.dir ? '·' + esc(a.dir) : '') + ' ' + confPct(a.conf) + '</span>';
+        }).join('');
+        html += '<div><b>动态动作：</b>' + acts + '</div>';
+      } else html += '<div><b>动态动作：</b>—</div>';
+      var phrase = '';
+      if (r.signs && r.signs.words && r.signs.words.length) {
+        phrase = r.signs.phrase || '';
+        var ws = r.signs.words.map(function (w) {
+          return '<span class="tag">' + esc(w.word) + (w.category ? '·' + esc(w.category) : '') + ' ' + confPct(w.confidence) + '</span>';
+        }).join('');
+        html += '<div><b>手语词（词典绑定模板匹配）：</b>' + ws + '</div><div><b>短语：</b>' + esc(phrase) + '</div>';
+      } else {
+        html += '<div><b>手语词：</b>—（' + (listTplSafe().length ? '未匹配到已绑定模板或未达阈值，不猜测' : '尚未模板绑定任何词，不猜测') + '）</div>';
+      }
+      if (teach.active) {
+        var left = Math.max(0, Math.ceil((teach.t1 - (r.t || Date.now())) / 1000));
+        html += '<div style="color:#ffd166"><b>手势模板校准中：</b>' + esc(teach.word) + '（约剩 ' + left + ' 秒）</div>';
+      }
+      elRes.innerHTML = html;
+      STATE.phrase = phrase;
+      if (phrase) {
+        STATE.lastRecognized = { phrase: phrase, words: r.signs.words.map(function (w) { return { word: w.word, confidence: w.confidence }; }), t: Date.now() };
+        btnPush.disabled = false;
+      }
+      /* 稳定短语自动回传（连续 2 次相同且距上次回传 > 3s） */
+      if (phrase) {
+        if (phrase === lastAutoPhrase) phraseStable++; else { lastAutoPhrase = phrase; phraseStable = 0; }
+        var now = Date.now();
+        if (phraseStable >= 2 && now - lastPushAt > 3000) {
+          lastPushAt = now;
+          var ok = bridgeSend('recognize', { text: phrase, words: STATE.lastRecognized.words });
+          elPushState.textContent = ok ? ('已自动回传：' + phrase) : '未连接闻简桥接（仅网页内显示）';
+        }
+      } else {
+        lastAutoPhrase = ''; phraseStable = 0;
+      }
+      /* 模板采集 */
+      if (teach.active) {
+        if (r.hands && r.hands.length) teach.frames.push({ t: r.t, hands: r.hands });
+        if (r.t >= teach.t1) finishTeach();
+      }
+    }
+
+    function manualPush() {
+      if (!STATE.lastRecognized) { elPushState.textContent = '当前没有可回传的识别结果'; return; }
+      var ok = bridgeSend('recognize', { text: STATE.lastRecognized.phrase, words: STATE.lastRecognized.words });
+      elPushState.textContent = ok ? ('已回传：' + STATE.lastRecognized.phrase) : '未连接闻简桥接（仅网页内显示）';
+    }
+
+    /* ================= 校准 ================= */
+    function findDict(q) {
+      if (!dict) return [];
+      q = String(q || '').trim();
+      if (!q) return [];
+      try {
+        var rows = dict.search(q, { limit: 12 });
+        return rows || [];
+      } catch (e) { return []; }
+    }
+    function renderHits(q) {
+      elDictHits.innerHTML = '';
+      var rows = findDict(q);
+      if (!rows.length) {
+        if (String(q || '').trim()) elDictHits.innerHTML = '<span class="muted">词典中未找到“' + esc(q) + '”（可尝试拼音或首字母）</span>';
+        return;
+      }
+      rows.forEach(function (e) {
+        var b = document.createElement('button');
+        b.className = 'btn';
+        b.textContent = e.word + (e.pinyin ? ' · ' + e.pinyin : '') + ' · ' + (e.category || '其他');
+        b.addEventListener('click', function () {
+          elTeachWord.value = e.word;
+          selectAvatarWord(e.word);
+        });
+        elDictHits.appendChild(b);
+      });
+    }
+    function startTeach() {
+      if (teach.active) return;
+      var word = String(elTeachWord.value || '').trim();
+      if (!word) { elTeachState.textContent = '请先输入或从词典检索中选择一个词目'; return; }
+      if (!dict || !dict.get(word)) { elTeachState.textContent = '该词不在通用手语词典，请先查词确认'; return; }
+      if (!STATE.camActive || !session) { elTeachState.textContent = '请先启动摄像头，再开始手势模板校准'; return; }
+      teach.active = true; teach.word = word; teach.frames = [];
+      var nowPerf = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+      teach.t0 = nowPerf; teach.t1 = nowPerf + 2000;
+      STATE.lastTeach = word;
+      elTeachState.textContent = '正在录制“' + word + '”2 秒，请面对镜头做出该词手势…';
+      btnTeach.disabled = true;
+      selectAvatarWord(word);
+    }
+    function finishTeach() {
+      if (!teach.active) return;
+      teach.active = false;
+      btnTeach.disabled = false;
+      var word = teach.word, frames = teach.frames.slice();
+      teach.frames = [];
+      if (!frames.length) {
+        elTeachState.textContent = '校准失败：录制期间未检测到手，请把手放在镜头内再试';
+        setStatus('校准失败：未检测到手', true);
+        return;
+      }
+      var res = G.XZMultimodalGesture.learnTemplate(word, frames);
+      if (res && res.ok) {
+        elTeachState.textContent = '已绑定“' + word + '”（' + (res.category || '未分类') + '，样本 ' + res.sampleCount + ' 次）';
+        setStatus('已模板绑定：' + word);
+        renderTemplates();
+        bridgeSend('templates', { templates: listTplSafe().map(function (t) { return { word: t.word, sampleCount: t.sampleCount, category: t.category, pinyin: t.pinyin }; }) });
+      } else {
+        elTeachState.textContent = '校准失败：' + ((res && res.error) || '未知错误');
+        setStatus('校准失败', true);
+      }
+    }
+    function renderTemplates() {
+      var list = listTplSafe();
+      STATE.templates = list.length;
+      elTplCount.textContent = String(list.length);
+      elTplList.innerHTML = '';
+      if (!list.length) {
+        elTplList.innerHTML = '<div class="muted">尚无已绑定模板：识别不到手语词属正常，不做猜测。</div>';
+        return;
+      }
+      list.forEach(function (t) {
+        var row = document.createElement('div');
+        row.className = 'tplRow';
+        var left = document.createElement('span');
+        left.innerHTML = esc(t.word) + ' <span class="muted">' + esc(t.pinyin || '') + ' · ' + esc(t.category || '') + '</span><span class="badge">已录×' + t.sampleCount + '</span>';
+        left.style.cursor = 'pointer';
+        left.addEventListener('click', function () { selectAvatarWord(t.word); });
+        var del = document.createElement('button');
+        del.className = 'btn warn small';
+        del.textContent = '删除';
+        del.addEventListener('click', function () {
+          var r = G.XZMultimodalGesture.deleteTemplate(t.word);
+          elTeachState.textContent = r.ok ? ('已删除已校准词：' + t.word) : (r.error || '删除失败');
+          renderTemplates();
+        });
+        row.appendChild(left); row.appendChild(del);
+        elTplList.appendChild(row);
+      });
+    }
+
+    /* ================= 2D 动作示意 ================= */
+    var AV = { word: '', action: null, t0: 0 };
+    function selectAvatarWord(word) {
+      var data = G.XZ_SIGN_AVATAR_ACTIONS;
+      if (!data) return;
+      var w = String(word || '').trim();
+      if (!w) return;
+      var key = w;
+      if (!data.actions[key] && data.aliases && data.aliases[w]) key = data.aliases[w];
+      var a = data.actions[key];
+      AV.word = w; AV.action = a || null; AV.t0 = performance.now();
+      elAvWord.textContent = w;
+      if (a) {
+        elAvDesc.textContent = a.desc || '';
+        elAvSteps.textContent = (a.stepsText || []).join('；');
+      } else {
+        elAvDesc.textContent = '该词暂无示意动作模板（手语词典词，动作示意待扩充，可通过上方校准录入）';
+        elAvSteps.textContent = '';
+      }
+    }
+    function lerp(a, b, u) { return a + (b - a) * u; }
+    function drawAvatar() {
+      var cv = elAvCanvas, ctx = cv.getContext('2d');
+      var W = cv.width, H = cv.height;
+      ctx.clearRect(0, 0, W, H);
+      var cx = W / 2, cy = H - 26;
+      var S = H * 0.42; /* 1 米约 96px */
+      /* 身体：头+肩+躯干 */
+      ctx.strokeStyle = 'rgba(15,23,42,0.28)'; ctx.fillStyle = 'rgba(47,107,255,0.10)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx, cy - S * 0.95, S * 0.16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - S * 0.42, cy - S * 0.62); ctx.lineTo(cx + S * 0.42, cy - S * 0.62);
+      ctx.lineTo(cx + S * 0.28, cy); ctx.lineTo(cx - S * 0.28, cy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - S * 0.36, cy - S * 0.62); ctx.lineTo(cx + S * 0.36, cy - S * 0.62); ctx.stroke();
+      function toPx(pos) { return { x: cx + pos[0] * S, y: (cy - S * 0.62) - pos[1] * S }; }
+      var a = AV.action;
+      if (!a) { requestAnimationFrame(drawAvatar); return; }
+      var dur = a.durationMs || 1500;
+      var t = (performance.now() - AV.t0) % (dur + 500);
+      if (t > dur) t = dur;
+      var prev = { l: null, r: null }, cur = { l: null, r: null };
+      var i, s;
+      for (i = 0; i < a.steps.length; i++) {
+        s = a.steps[i];
+        if (t >= s.t0) {
+          var nextT0 = (i + 1 < a.steps.length) ? a.steps[i + 1].t0 : s.t1;
+          var startT = s.t0, startP = prev;
+          if (t < s.t1) {
+            cur = { l: s.l || null, r: s.r || null };
+            var u = Math.max(0, Math.min(1, (t - startT) / Math.max(1, s.t1 - startT)));
+            cur = { l: cur.l, r: cur.r, u: u, sp: startP, st: s };
+          } else {
+            prev = { l: s.l || prev.l, r: s.r || prev.r };
+            if (t >= s.t1 && (t < nextT0 || i === a.steps.length - 1)) cur = { l: prev.l, r: prev.r, hold: true };
+          }
+        }
+      }
+      function handPos(side) {
+        if (cur.hold) return cur[side] ? cur[side].pos : null;
+        if (!cur.st) return null;
+        var target = cur.st[side], from = cur.sp && cur.sp[side];
+        if (!target) return from ? from.pos : null;
+        if (!from) return target.pos;
+        return [lerp(from.pos[0], target.pos[0], cur.u), lerp(from.pos[1], target.pos[1], cur.u), lerp(from.pos[2], target.pos[2], cur.u)];
+      }
+      var lp = handPos('l'), rp = handPos('r');
+      function drawHand(pos, color, text) {
+        if (!pos) return;
+        var p = toPx(pos);
+        ctx.beginPath(); ctx.arc(p.x, p.y, 13, 0, Math.PI * 2);
+        ctx.fillStyle = color; ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#0b1220'; ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(text, p.x, p.y + 24);
+      }
+      drawHand(lp, 'rgba(6,182,212,0.9)', '左手');
+      drawHand(rp, 'rgba(124,92,255,0.9)', '右手');
+      /* 手形/掌心文字提示 */
+      var hint = '';
+      if (cur.st) {
+        var hs = cur.st;
+        if (hs.r) hint += '右手 ' + (hs.r.shape || '') + ' / ' + (hs.r.palm || '');
+        if (hs.l) hint += (hint ? ' ｜ ' : '') + '左手 ' + (hs.l.shape || '') + ' / ' + (hs.l.palm || '');
+      }
+      if (hint) {
+        ctx.fillStyle = 'rgba(15,23,42,0.55)'; ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText(hint, 10, 16);
+      }
+      requestAnimationFrame(drawAvatar);
+    }
+
+    /* ================= 引擎自检（合成关键点；不采集摄像头，测试后自动清理） ================= */
+    function runSelfTest() {
+      var G2 = G.XZMultimodalGesture;
+      var stEl = $('selfTestState');
+      var existing = {};
+      listTplSafe().forEach(function (t) { existing[t.word] = true; });
+      var candidates = ['天气', '电脑', '学校', '工作', '朋友'];
+      var testWord = '';
+      for (var i = 0; i < candidates.length; i++) {
+        if (!existing[candidates[i]] && dict && dict.get(candidates[i])) { testWord = candidates[i]; break; }
+      }
+      if (!testWord) { stEl.textContent = '自检跳过：候选词均已绑定模板'; return; }
+      if (!G2 || !G2.signTimelineFromSpec) { stEl.textContent = '自检失败：引擎未加载'; return; }
+      try {
+        var tl = G2.signTimelineFromSpec({ shape: 'open_palm', motion: 'swipe_left', cycleMs: 600, repeat: 2 });
+        var lr = G2.learnTemplate(testWord, tl);
+        if (!lr || !lr.ok) { stEl.textContent = '自检失败（校准）：' + ((lr && lr.error) || '未知'); return; }
+        var rec = G2.recognizeSign(tl);
+        var hit = (rec && rec.words && rec.words.length) ? rec.words[0] : null;
+        var del = G2.deleteTemplate(testWord);
+        renderTemplates();
+        var pass = !!(hit && hit.word === testWord);
+        stEl.textContent = pass
+          ? ('自检通过：模板绑定“' + testWord + '” → 模板匹配为“' + hit.word + '”（置信度 ' + Math.round((hit.confidence || 0) * 100) + '%）；已清理自检模板' + (del && del.ok ? '' : '（清理异常）'))
+          : ('自检未通过：匹配结果 ' + (hit ? (hit.word + ' ' + Math.round((hit.confidence || 0) * 100) + '%') : '无') + '；已清理自检模板');
+        setStatus(stEl.textContent);
+        if (pass) {
+          STATE.lastRecognized = { phrase: testWord, words: [{ word: hit.word, confidence: hit.confidence }], t: Date.now() };
+          bridgeSend('recognize', { text: testWord, words: STATE.lastRecognized.words });
+          selectAvatarWord(testWord);
+        }
+      } catch (e) {
+        try { G2.deleteTemplate(testWord); } catch (e2) {}
+        stEl.textContent = '自检异常：' + String((e && e.message) || e);
+      }
+    }
+
+    /* ================= ArkTS 可调用接口 ================= */
+    G.xzSignState = function () {
+      return JSON.stringify({
+        status: STATE.status, error: STATE.error, camActive: STATE.camActive, camStarting: STATE.camStarting,
+        hands: STATE.hands, templates: STATE.templates, dictCount: STATE.dictCount,
+        phrase: STATE.phrase, lastTeach: STATE.lastTeach, lastUpdate: STATE.lastUpdate
+      });
+    };
+    G.xzSignCmd = function (cmd, arg) {
+      cmd = String(cmd || '');
+      if (cmd === 'stopCam') { stopCamera(); return 'ok'; }
+      if (cmd === 'refreshTemplates') { renderTemplates(); return 'ok'; }
+      if (cmd === 'selectWord') { selectAvatarWord(arg); return 'ok'; }
+      if (cmd === 'startCam') { startCamera(); return 'ok'; }
+      return 'unknown';
+    };
+
+    /* ================= 事件绑定 ================= */
+    btnStart.addEventListener('click', function () { startCamera(); });
+    btnStop.addEventListener('click', function () { stopCamera(); });
+    btnPush.addEventListener('click', function () { manualPush(); });
+    btnTeach.addEventListener('click', function () { startTeach(); });
+    $('btnSelfTest').addEventListener('click', function () { runSelfTest(); });
+    btnFind.addEventListener('click', function () { renderHits(elTeachWord.value); });
+    elTeachWord.addEventListener('input', function () { renderHits(elTeachWord.value); });
+    elTeachWord.addEventListener('keydown', function (e) { if (e.key === 'Enter') renderHits(elTeachWord.value); });
+
+    renderTemplates();
+    drawAvatar();
+    if (dict && dict.count > 0) {
+      elCamState.textContent = '词典就绪（' + dict.count + ' 词）· 点击「启动摄像头」';
+      setStatus('词典就绪（' + dict.count + ' 词）· 摄像头未启动');
+    }
+    /* 说明：本页在 ArkWeb resource 页面中通过经典脚本 + base64 垫片加载本地 MediaPipe 模型（离线，无网络）。
+     * 手语词仅从词典 + 模板绑定模板识别；未绑定/未达阈值明确显示未识别。 */
+  })();
+  </script>
+</body>
+</html>

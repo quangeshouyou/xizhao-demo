@@ -1,0 +1,10 @@
+{
+  "id": "pcap",
+  "name": "PCAP 流量包解析器",
+  "version": "1.0.0",
+  "accepts_extensions": [".pcap", ".pcapng", ".cap"],
+  "accepts_magic": ["d4c3b2a1", "a1b2c3d4", "4d3cb2a1", "a1b23c4d", "0a0d0d0a"],
+  "capabilities": ["pcap-classic", "pcapng-minimal", "flow-stats", "dns", "http-plaintext"],
+  "script": "pcap_parser.py",
+  "limits": {"timeout_sec": 60, "max_output_bytes": 52428800, "max_entities": 100000}
+}

@@ -1,0 +1,76 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "闻简核心模块"
+    },
+    {
+      "name": "entryability_desc",
+      "value": "闻简智能体入口"
+    },
+    {
+      "name": "permission_mic_reason",
+      "value": "用于实时采集会议发言并转写为文字"
+    },
+    {
+      "name": "permission_media_reason",
+      "value": "用于上传文档、图片、视频进行智能解析"
+    },
+    {
+      "name": "permission_net_reason",
+      "value": "在您授权后使用云端智能摘要与多模态解析"
+    },
+    {
+      "name": "permission_distributed_reason",
+      "value": "用于手机、平板、电脑之间的会议协同流转"
+    },
+    {
+      "name": "permission_background_reason",
+      "value": "用于会议期间后台持续录音与实时转写"
+    },
+    {
+      "name": "intent_start_meeting",
+      "value": "开始会议记录"
+    },
+    {
+      "name": "intent_generate_minutes",
+      "value": "生成会议纪要"
+    },
+    {
+      "name": "intent_query_actions",
+      "value": "查询会议待办"
+    },
+    {
+      "name": "page_home",
+      "value": "会议"
+    },
+    {
+      "name": "page_minutes",
+      "value": "纪要"
+    },
+    {
+      "name": "page_mindmap",
+      "value": "思维图"
+    },
+    {
+      "name": "page_knowledge",
+      "value": "知识库"
+    },
+    {
+      "name": "page_settings",
+      "value": "设置"
+    },
+    {
+      "name": "permission_camera_reason",
+      "value": "用于拍摄会议大屏/白板并识别文字，实时优化纪要与思维图"
+    },
+    {
+      "name": "permission_vibrate_reason",
+      "value": "用于开始/结束会议等关键操作时的轻触感反馈"
+    },
+    {
+      "name": "permission_location_reason",
+      "value": "用于现场采集时记录照片、测量与证物的 GPS 位置信息"
+    }
+  ]
+}

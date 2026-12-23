@@ -1,0 +1,20 @@
+{
+  "case_id": "A2026-043",
+  "category": "consistency",
+  "expect": {
+    "review_rules": [
+      {
+        "rule_id": "CONS_MINUTES_MISSING",
+        "severity": "warning",
+        "entity_id": "meet-1"
+      }
+    ],
+    "forbidden_rules": [
+      "CONS_ACTION_NO_OWNER",
+      "CONS_ACTION_NO_DUE",
+      "CONS_ACTION_INCONSISTENT"
+    ],
+    "case_score_min": 95,
+    "case_score_max": 100
+  }
+}

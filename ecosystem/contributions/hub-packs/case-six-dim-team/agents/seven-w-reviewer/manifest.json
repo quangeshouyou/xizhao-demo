@@ -1,0 +1,8 @@
+{
+  "package_type": "agent_template",
+  "name": "七何要素审查专家",
+  "description": "按何时、何地、何人、何事（何因）、何物（何法）、何果、何证（何以证明）七何要素核查案件事实链条完整性",
+  "persona": {
+    "dir": "."
+  }
+}

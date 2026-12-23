@@ -1,0 +1,19 @@
+{
+  "case_id": "A2026-044",
+  "category": "consistency",
+  "expect": {
+    "review_rules": [
+      {
+        "rule_id": "CONS_DATE_BEFORE_INCIDENT",
+        "severity": "warning",
+        "entity_id": "ev-1"
+      }
+    ],
+    "forbidden_rules": [
+      "CONS_DATE_FUTURE",
+      "EVID_MISSING_HASH"
+    ],
+    "case_score_min": 95,
+    "case_score_max": 100
+  }
+}

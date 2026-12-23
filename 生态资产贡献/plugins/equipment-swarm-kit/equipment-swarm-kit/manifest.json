@@ -1,0 +1,82 @@
+{
+  "id": "equipment-swarm-kit",
+  "name": "equipment-swarm-kit",
+  "version": "1.0.0",
+  "package_type": "plugin",
+  "display_name": "警用装备智能中枢工具包（21 类装备目录 · 白名单规划 · 蜂群任务 · 仿真 · 健康巡检 · 全流程联动）",
+  "description": "警用装备智能调度离线工具包（纯 Python 标准库，无第三方依赖）：equip_catalog（21 类装备/协议/动作能力白名单）、equip_plan（蜂群任务规划与设备选择/白名单校验/参数净化）、equip_sim（确定性虚拟仿真，明确标记 simulated）、equip_linkage（执行结果转证据/线索/待办/生命点联动草稿）、equip_health（离线/低电量/指令积压/告警巡检）。与犀照后端 /equip/* 接口契约一致，可用于任何装备控制多设备智能体的规划、校验、预演与自测。",
+  "author": "xizhao-team",
+  "license": "Apache-2.0",
+  "skills": [],
+  "rails": [],
+  "mcps": [],
+  "tools": [
+    {
+      "name": "equip_catalog",
+      "description": "查询 21 类警用装备目录（PDA/执法记录仪/布控球/无人机/机器狗/无人船/生命探测/热成像/AR眼镜/电子脚环/肩灯/PDT对讲/警车/指挥车/检测/取证/UWB/网关/自定义），包含协议、可用动作与中文标签、驱动类型；支持 category 查询、find_action 反向查找与 check 动作白名单校验（ping/status/stream_probe 为通用动作）。",
+      "entry": "tools/equip_catalog.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "category": { "type": "string", "description": "可选：查看单个装备类别" },
+          "find_action": { "type": "string", "description": "可选：查找支持某动作的装备类别" },
+          "check": { "type": "object", "description": "可选：{category,action,capabilities?} 校验动作是否被类别/设备能力白名单允许" }
+        }
+      }
+    },
+    {
+      "name": "equip_plan",
+      "description": "蜂群任务规划与动作白名单校验（干跑，不下发真实设备）：支持规则目标 search_rescue/search_suspect/surveil/patrol/forensics/case_full，按同案件优先/在线/高电量/直连协议优先选择每类装备，缺类别如实 SKIPPED；也支持显式 steps 逐条校验设备存在、动作在类别或设备额外能力白名单内，并按参数键白名单净化 params。",
+      "entry": "tools/equip_plan.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "goal": { "type": "string", "description": "任务目标：search_rescue/search_suspect/surveil/patrol/forensics/case_full 或中文别名" },
+          "case_id": { "type": "string", "description": "可选：案件 ID，用于优先选择同案装备" },
+          "devices": { "type": "array", "description": "[{id,name,category,protocol,case_id,online,battery,capabilities}] 已接入装备" },
+          "steps": { "type": "array", "description": "可选：显式动作步骤 [{device_id,action,params,label,reason}]（最多 6 步）" },
+          "params": { "type": "object", "description": "可选：规则任务通用参数（白名单过滤后下发各步骤）" }
+        },
+        "required": ["devices"]
+      }
+    },
+    {
+      "name": "equip_sim",
+      "description": "警用装备确定性虚拟仿真执行器：对给定虚拟设备清单按步骤执行动作（起飞/航点/热成像/抓拍/录像/生命探测/信号扫描/读证/检测等），返回执行结果与更新后遥测；所有结果强制 simulated:true，不连接真实硬件，用于演示、测试与策略预演；动作同样经过白名单校验。",
+      "entry": "tools/equip_sim.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "devices": { "type": "array", "description": "[{id,category,name,x,y,lat,lng,alt,battery,status}] 虚拟设备" },
+          "steps": { "type": "array", "description": "[{device_id,action,params}] 待执行步骤（最多 12 步）" }
+        },
+        "required": ["devices", "steps"]
+      }
+    },
+    {
+      "name": "equip_linkage",
+      "description": "把装备执行结果转换为刑侦全流程联动草稿：detections/hotspots → 生命点 life_points；image/stream_url → 视听资料证据草稿；sample_scan/test → 检测结果证据；analyze/export → 电子数据证据；证件读取 → 身份线索；发现点 → 检测线索；汇总生成待复核待办。输出确定性计数，供调用方落库（犀照后端自动写证据+保管链/线索/待办/信号定位）。",
+      "entry": "tools/equip_linkage.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "case_id": { "type": "string", "description": "案件 ID（必填）" },
+          "steps": { "type": "array", "description": "[{device_id,device_name,action,label,command_id,simulated,result}] 装备执行步骤与结果" }
+        },
+        "required": ["case_id", "steps"]
+      }
+    },
+    {
+      "name": "equip_health",
+      "description": "警用装备健康巡检：检测离线（>90 秒未遥测）、低电量（<20%）、告警状态（SOS/ALARM/PANIC/EMERGENCY）、指令积压（未回执 >30 秒），输出问题清单、分级、处置建议与事件草稿。",
+      "entry": "tools/equip_health.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "devices": { "type": "array", "description": "[{id,name,category,battery,last_seen_s_ago,online,status,pending_commands:[{id,action,age_s}]}]" }
+        },
+        "required": ["devices"]
+      }
+    }
+  ]
+}

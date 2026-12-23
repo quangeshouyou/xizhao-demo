@@ -1,0 +1,57 @@
+{
+  "id": "legal-case-reviewer",
+  "name": "legal-case-reviewer",
+  "version": "1.0.0",
+  "package_type": "expert",
+  "kind": "expert",
+  "display_name": "刑侦卷宗法制审核专家",
+  "description": "基层刑侦法制审核专家：六维（程序/证据/期限/文书/一致性/七何要素）审阅案卷摘要，输出结构化问题清单与建议动作；仅作辅助参考，须人工复核。",
+  "author": "xizhao-team",
+  "license": "Apache-2.0",
+  "entry": "EXPERT.md",
+  "skills": ["legal-deadline-cn", "hash-chain-audit"],
+  "connectors": ["xizhao-case-api"],
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "case_id": { "type": "string", "description": "案件编号，如 A2026-00001" },
+      "case_summary": { "type": "string", "description": "案件摘要/卷宗目录/证据与期限清单（可由 xizhao-case-api 的 case_overview 获取）" },
+      "focus_dimensions": {
+        "type": "array",
+        "items": { "type": "string", "enum": ["procedure", "evidence", "deadline", "document", "consistency", "seven_w"] },
+        "description": "可选：限定审查维度；缺省为六维全审"
+      },
+      "now": { "type": "string", "description": "可选：当前时间 ISO 8601，用于期限核算" }
+    },
+    "required": ["case_id", "case_summary"]
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "case_id": { "type": "string" },
+      "human_review_required": { "type": "boolean", "const": true },
+      "findings": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "dimension": { "type": "string" },
+            "severity": { "type": "string", "enum": ["low", "medium", "high", "critical"] },
+            "issue": { "type": "string" },
+            "basis": { "type": "string" },
+            "suggestion": { "type": "string" },
+            "confidence": { "type": "number", "minimum": 0, "maximum": 1 }
+          },
+          "required": ["dimension", "severity", "issue", "suggestion", "confidence"]
+        }
+      },
+      "summary": { "type": "string" }
+    },
+    "required": ["case_id", "human_review_required", "findings", "summary"]
+  },
+  "rails": [
+    "human_review_required",
+    "no_conviction_conclusion",
+    "no_fabricated_law"
+  ]
+}

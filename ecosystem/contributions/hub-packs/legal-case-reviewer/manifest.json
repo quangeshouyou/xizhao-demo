@@ -1,0 +1,13 @@
+{
+  "version": "1.0.0",
+  "package_type": "agent_template",
+  "name": "legal-case-reviewer",
+  "display_name": {
+    "zh": "刑侦卷宗法制审核专家",
+    "en": "Criminal Case Legal Reviewer"
+  },
+  "description": "刑侦卷宗法制审核专家：六维（程序合法性/证据规则/办案期限/文书规范/事实一致性/七何要素）审阅案卷摘要，输出结构化问题清单（依据、风险等级、建议动作、置信度）与摘要；仅作辅助审核，结论须人工复核。",
+  "persona": {
+    "dir": "persona"
+  }
+}

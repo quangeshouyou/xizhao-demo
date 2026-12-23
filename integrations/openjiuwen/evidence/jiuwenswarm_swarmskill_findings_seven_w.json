@@ -1,0 +1,154 @@
+{
+  "role": "seven-w-reviewer",
+  "dimension": "seven_w",
+  "case_no": "A2026-00001",
+  "case_id": "case_demo_1",
+  "seven_w_table": [
+    {
+      "element": "何时",
+      "status": "③接口未返回",
+      "basis": "case.occurred_at（mcp_xizhao-case-api_case_overview(case_id=A2026-00001)，返回空字符串 \"\"）；case.created_at=\"2026-12-08 14:08:45\"；events 10 条（seq 133、seq 31-39，at 介于 2026-12-12 12:48:36 至 2026-12-20 17:43:23，均为系统操作时间）；evidences[3] EV-0001 description「东门监控 22:13-22:31 片段」；case.summary「夜间」；GET /cases/case_demo_1/timeline → HTTP 404 接口不存在；GET /cases/case_demo_1/events → HTTP 404",
+      "note": "案发时间字段 occurred_at 接口返回空字符串，接口未返回明细，无法核实案发具体时间（日期与时刻均无）。现有时间均为系统操作/入库时间（created_at、events.at、collected_at），非案发时间。summary「夜间」、EV-0001 描述「22:13-22:31」仅属摘要/证据描述中的片段性表述，无案发时间字段或讯问/辨认/勘查记录佐证，不作事实认定。events seq 仅见 31-39 与 133，seq 1-30、40-132 接口未返回。"
+    },
+    {
+      "element": "何地",
+      "status": "③接口未返回",
+      "basis": "case 对象无地点字段（仅 id/case_no/type/title/status/severity/owner/summary/occurred_at/created_at）；case.title「威海港口仓库盗窃案」、case.summary「夜间仓库物资被盗」；evidences[3] EV-0001 description「东门监控 22:13-22:31 片段」；evidences[0-2] 三维重建描述「现场三维3DGS点云模型」；annotation_count=15（无明细）；GET /cases/case_demo_1/annotations → HTTP 404 接口不存在；GET /cases/case_demo_1/locations（本次补探）→ HTTP 404 接口不存在",
+      "note": "接口未返回明细，无法核实案发地点。case 对象无地点/地址/经纬度字段；地点线索仅见于 title「威海港口仓库」、summary「仓库」、EV-0001 描述「东门」（监控位置）与三维重建描述「现场」——均为名称性/摘要性提及，无详细地址、无勘查笔录或现场图明细；15 条标注明细接口未返回，无法核实标注对应地点。"
+    },
+    {
+      "element": "何人",
+      "status": "③接口未返回",
+      "basis": "counts.persons=0、顶层 person_count=0（mcp_xizhao-case-api_case_overview）；响应无 persons 数组；GET /cases/case_demo_1/persons → HTTP 404「接口不存在」；case.owner=\"admin\"；events.actor 仅见 \"admin\"（seq 133 组卷）与 \"闻简\"（seq 31-39 文件入库/现场标注）；GET /cases/case_demo_1/graph → HTTP 404",
+      "note": "接口未返回明细，无法核实涉案人员（嫌疑人、被害人、证人、报案人等）。persons 计数为 0 且明细接口 404，属接口未返回明细，不能据此认定「案件无涉案人员」。现有 owner=admin、events.actor=闻简/admin 仅为系统账户/操作人标识，无人员身份、角色、到案/询问记录；三维重建描述未提及人员。"
+    },
+    {
+      "element": "何事",
+      "status": "①有明细可核",
+      "basis": "case.type=\"THEFT\"；case.title=\"威海港口仓库盗窃案\"；case.summary=\"夜间仓库物资被盗，现场留有足迹与监控片段。\"；case.status=\"TRANSFERRED\"；case.severity=\"HIGH\"；events seq 133（组卷/存在缺件）；evidences[3] EV-0001 监控视频（SEALED）",
+      "note": "案由与事实概述有字段可核（type/title/summary 原样）。但 summary 提及的「足迹」在 4 条证据中无对应足迹类证据明细（仅有 1 条监控视频 + 3 条三维重建），「夜间」无时间字段佐证，属摘要要素无明细支撑，已另列 finding。"
+    },
+    {
+      "element": "何物",
+      "status": "③接口未返回",
+      "basis": "case.summary「夜间仓库物资被盗」（仅「物资」概括表述）；evidence 对象仅含 id/code/type/status/description/collected_at 六字段，无物品/财物/金额/数量字段；evidences[3] EV-0001 description「东门监控 22:13-22:31 片段」；annotation_count=15 无明细；GET /cases/case_demo_1/annotations → HTTP 404 接口不存在",
+      "note": "接口未返回明细，无法核实涉案物品（名称、种类、数量、价值/金额、特征、权属）。证据明细中无物品清单、扣押清单、价格认定等字段；summary 仅概括为「物资」。"
+    },
+    {
+      "element": "何果",
+      "status": "③接口未返回",
+      "basis": "case 对象无损失/后果字段（仅 summary/severity=\"HIGH\"）；evidences 4 条均为监控视频/三维重建，无损失评估、伤情、危害后果字段；counts 无相关计数；case.status=\"TRANSFERRED\"",
+      "note": "接口未返回明细，无法核实危害后果/损失（财物损失金额、是否追回、有无人员伤亡等）。severity=\"HIGH\" 仅为系统严重度分级标识，不等同于后果要素的事实内容。"
+    },
+    {
+      "element": "何证",
+      "status": "①有明细可核",
+      "basis": "evidences 数组 4 条明细（mcp_xizhao-case-api_case_overview）：ev_demo_1/EV-0001 监控视频 SEALED（description「东门监控 22:13-22:31 片段」，collected_at 2026-12-08 14:08:45）；ev_6b1cdf9584446e9810509a02/FILE-73db487f、ev_6b1cd603096a9bcc3f56f494/FILE-2f86b7c0、ev_6b1cd22405ad197e2b023f52/FILE-30268cad 均为三维重建 DISCOVERED（collected_at 2026-12-12 12:48:36 / 13:05:07 / 13:45:57）；counts.documents=3（无明细）；counts.deadlines=1（无明细）；annotation_count=15（无明细）；GET /cases/case_demo_1/documents → HTTP 404；GET /cases/case_demo_1/annotations → HTTP 404；GET /cases/case_demo_1/evidences → HTTP 404；GET /cases/case_demo_1/evidences/ev_demo_1 → HTTP 404",
+      "note": "证据明细 4 条可核（code/type/status/description/collected_at）。但：证据对象仅 6 字段，无证明对象/关联要素字段，无法核实每条证据分别证明七何中的哪一何；3 份文书仅有计数、明细接口未返回，文书类证据无法核实；15 条标注明细接口未返回。3 条三维重建描述自述为「辅助证据材料/用于现场空间还原与展示」，是否属于法定证据种类无明细可核（证据属性归证据维度，本表仅记可得性）。"
+    }
+  ],
+  "findings": [
+    {
+      "dimension": "seven_w",
+      "severity": "high",
+      "item": "何时：案发时间 occurred_at 为空字符串，无案发时间字段",
+      "basis": "case.occurred_at=\"\"（mcp_xizhao-case-api_case_overview(case_id=A2026-00001)）；底稿第1节 occurred_at 字段；GET /cases/case_demo_1/timeline → HTTP 404",
+      "detail": "接口返回的 occurred_at 为空字符串（非 null），无案发日期与时刻。events 10 条时间（2026-12-12 12:48:36 至 2026-12-20 17:43:23）与 created_at（2026-12-08 14:08:45）为系统创建/入库/组卷操作时间，不是案发时间。接口未返回明细，无法核实案发时间。",
+      "suggestion": "人工复核：在办案系统补录 occurred_at；调取立案决定书/受案登记表/110 接处警记录核实报案时间与案发时间；结合 EV-0001 监控原始载体（含拍摄时间戳）与现场勘查笔录固定案发时段，并将时间写入卷内文书。",
+      "confidence": 0.93
+    },
+    {
+      "dimension": "seven_w",
+      "severity": "medium",
+      "item": "何时：摘要「夜间」与 EV-0001 描述「22:13-22:31」仅为片段性表述，无案发时间佐证",
+      "basis": "case.summary「夜间仓库物资被盗…」；evidences[3] ev_demo_1 description「东门监控 22:13-22:31 片段」；case.occurred_at=\"\"",
+      "detail": "summary 的「夜间」与监控片段描述的 22:13-22:31 未与 occurred_at 或时间线字段建立关联，监控片段起止时间是监控记录时间而非经核实的案发时间（是否覆盖案发时段、是否存在时差均无明细）。不得据此推定案发时间。",
+      "suggestion": "调取 EV-0001 原始监控文件核对时间戳与设备时差，与报案/接警时间、现场勘查时间比对后写入时间线；时间线明细（GET /cases/case_demo_1/timeline 404）如可用应补读。",
+      "confidence": 0.8
+    },
+    {
+      "dimension": "seven_w",
+      "severity": "medium",
+      "item": "何时：events 仅有 10 条（seq 31-39、133），事件序列不连续，早期事件接口未返回",
+      "basis": "case_overview → events（10 条，seq 仅见 31-39 与 133）；GET /cases/case_demo_1/events → HTTP 404；GET /cases/case_demo_1/logs → HTTP 404（底稿调用记录 #11、#23）",
+      "detail": "seq 1-30、40-132 缺段，接口未返回明细，无法核实案件受理、立案、勘查、取证等节点的时间线；events 仅含 seq/actor/kind/detail/at 五字段，无关联对象字段。",
+      "suggestion": "人工复核时通过办案系统完整事件日志/操作日志核对 10 条之外的事件；重点核实受案、立案、现场勘查、证据提取、组卷（seq 133「存在缺件」）等节点的发生时间与操作人。",
+      "confidence": 0.85
+    },
+    {
+      "dimension": "seven_w",
+      "severity": "high",
+      "item": "何地：接口未返回案发地点明细，无地点字段，仅有名称性提及",
+      "basis": "case 对象无地点/地址字段；case.title「威海港口仓库盗窃案」；case.summary「仓库」；evidences[3] description「东门监控」；annotation_count=15 无明细；GET /cases/case_demo_1/annotations → HTTP 404；GET /cases/case_demo_1/locations（补探）→ HTTP 404",
+      "detail": "接口未返回明细，无法核实案发地点的具体地址、具体部位（仓库哪一区域/哪个门）、与监控位置「东门」的对应关系。15 条现场标注明细接口未返回，无法核实标注所对应的空间位置。",
+      "suggestion": "人工复核：调阅现场勘查笔录/现场图/现场照片及三维重建模型，确认详细地址、库区/库门位置及与「东门」监控的方位对应；补录案件地点字段并在讯问/询问笔录中固定。",
+      "confidence": 0.88
+    },
+    {
+      "dimension": "seven_w",
+      "severity": "high",
+      "item": "何人：接口未返回人员明细，persons 计数=0 但人员接口 404，无法核实涉案人员",
+      "basis": "counts.persons=0、person_count=0；GET /cases/case_demo_1/persons → HTTP 404「接口不存在」；GET /cases/case_demo_1/graph → HTTP 404",
+      "detail": "接口未返回明细，无法核实嫌疑人、被害人、报案人、证人、办案人的身份与角色。计数为 0 且明细接口不存在，不等于案件无涉案人员；case.owner=admin、events.actor=闻简/admin 仅为系统账户/操作人标识，不构成七何「何人」的明细。",
+      "suggestion": "人工复核：在办案系统补录人员信息（姓名、角色、到案/询问记录）；调阅受案登记表、报案人陈述、犯罪嫌疑人供述、证人证言、户籍/身份信息，核实各人员与案件的关联。",
+      "confidence": 0.87
+    },
+    {
+      "dimension": "seven_w",
+      "severity": "medium",
+      "item": "何事：摘要「现场留有足迹」在 4 条证据中无对应足迹类证据明细",
+      "basis": "case.summary「…现场留有足迹与监控片段。」；evidences 4 条为 1 条监控视频（EV-0001）+ 3 条三维重建（FILE-73db487f、FILE-2f86b7c0、FILE-30268cad），无足迹/manual/勘验类证据",
+      "detail": "summary 所述「足迹」无对应证据明细可核（证据数组仅 4 条，无足迹类），亦无现场勘验、痕迹检验记录明细（文书明细接口未返回，无法排除文书中有记载）。属摘要事实要素无明细支撑，接口未返回相关明细，无法核实。",
+      "suggestion": "人工复核：调阅现场勘验笔录/痕迹检验鉴定文书，核实足迹证据是否提取、是否入库；如未提取，复核 summary 表述是否需修正；文书明细（GET /cases/case_demo_1/documents 404）需从原文卷宗人工核对。",
+      "confidence": 0.78
+    },
+    {
+      "dimension": "seven_w",
+      "severity": "high",
+      "item": "何物：接口未返回涉案物品明细（名称、种类、数量、价值/金额、特征、权属）",
+      "basis": "case.summary「夜间仓库物资被盗」（仅「物资」概括）；evidences 对象仅 id/code/type/status/description/collected_at 六字段，无物品/财物/金额字段；annotation_count=15 无明细（GET /cases/case_demo_1/annotations → HTTP 404）",
+      "detail": "接口未返回明细，无法核实被盗物品及作案工具（何法）的具体内容。summary 仅概括为「物资」，4 条证据均为监控视频与三维重建，无扣押清单、提取物品清单、价格认定、权属证明等明细字段。",
+      "suggestion": "人工复核：调阅扣押决定书/扣押清单、物品提取记录、价格认定结论书、权属证明，核实被盗物品名称、数量、价值、特征；核实作案工具（何法）是否提取并在案；如仅能以待核「物资」表述，应在起诉意见书等文书中具体化。",
+      "confidence": 0.85
+    },
+    {
+      "dimension": "seven_w",
+      "severity": "high",
+      "item": "何果：接口未返回危害后果/损失明细",
+      "basis": "case 对象无损失/后果字段；evidences 4 条均为监控视频/三维重建，无损失评估字段；counts 无相关计数；case.severity=\"HIGH\" 仅为分级标识",
+      "detail": "接口未返回明细，无法核实财物损失金额、是否追回、有无人员伤亡及其他危害后果。severity=HIGH 是系统严重度分级，不能替代后果要素的事实内容。",
+      "suggestion": "人工复核：调阅价格认定结论书/被害人损失陈述/追缴发还记录，核实损失数额与追回情况；在起诉意见书等文书中载明后果要素。",
+      "confidence": 0.83
+    },
+    {
+      "dimension": "seven_w",
+      "severity": "medium",
+      "item": "何证：证据对象仅 6 字段，无证明对象/关联要素字段，无法核实各证据对应证明哪一何",
+      "basis": "case_overview → evidences（仅 id/code/type/status/description/collected_at）；GET /cases/case_demo_1/evidences → HTTP 404；GET /cases/case_demo_1/evidences/ev_demo_1 → HTTP 404",
+      "detail": "4 条证据明细可核，但缺少证明对象/关联人员/关联时间地点/关联文书字段，无法核实「何证」对应证明七何中的何项（如监控证明何人何时出入、三维重建证明现场何地空间状态）。",
+      "suggestion": "人工复核：在卷内证据目录与证据来源说明中逐份载明证明对象（对应何要素），并建立证据与七何要素的对应表；三维重建类材料需注明其证明目的与局限性。",
+      "confidence": 0.82
+    },
+    {
+      "dimension": "seven_w",
+      "severity": "medium",
+      "item": "何证：3 份文书仅有计数、明细接口未返回，文书类证明无法核实",
+      "basis": "counts.documents=3（case_overview → counts）；GET /cases/case_demo_1/documents → HTTP 404「接口不存在」；case_overview 响应顶层键无 documents 数组（底稿第4节）",
+      "detail": "接口未返回明细，无法核实 3 份文书的名称/种类/是否属于七何要素的证明文书（如立案决定书、扣押清单、鉴定意见等）。counts.deadlines=1、annotation_count=15 同样仅有计数无明细（GET /deadlines、/annotations → 404）。",
+      "suggestion": "人工复核：从原文卷宗调阅 3 份文书清单及内容，确认文书与七何要素的对应关系；标注明细（15 条）需经现场标注功能导出核实其所指地点与物品。",
+      "confidence": 0.85
+    },
+    {
+      "dimension": "seven_w",
+      "severity": "low",
+      "item": "证据明细中含 3 条三维重建且状态为 DISCOVERED，仅 1 条监控视频为 SEALED，证明链覆盖是否完整无明细可核",
+      "basis": "evidences[0-2] status=DISCOVERED，type=三维重建，description 自述「辅助证据材料/用于现场空间还原与展示」；evidences[3] EV-0001 status=SEALED",
+      "detail": "4 条证据中 3 条为三维重建（点云模型），其描述自述为「现场空间还原与展示」用途的辅助材料；仅 1 条监控视频为已封存状态。证据是否已满足七何中「何人/何时/何地」的证明需求，接口无明细可核（属证明力评价，归证据维度，此处仅记七何链条覆盖的可得性缺口）。",
+      "suggestion": "人工复核：确认三维重建材料的来源、制作方法及是否经审查可用于证明现场空间；核对监控视频是否经封存并调取原件；补齐与七何要素一一对应的证据清单。",
+      "confidence": 0.7
+    }
+  ],
+  "coverage_note": "已基于《A2026-00001-数据底稿.md》逐字段核查七何要素，并以 mcp_xizhao-case-api_case_overview(case_id=A2026-00001) 复核（返回与底稿一致）。本次补探 GET /cases/case_demo_1/persons、/locations、/annotations、/documents 均 HTTP 404「接口不存在」。七行状态：①有明细可核 2 项（何事、何证——仅限已有明细节），③接口未返回 5 项（何时、何地、何人、何物、何果）。未覆盖/不可核之处：occurred_at 为空串；persons/documents/deadlines/annotations 仅有计数或 0；timeline/events/logs 等接口 404；events 缺 seq 1-30、40-132 且无关联对象字段。本表未做任何要素值推测或补写，不涉及程序、期限、文书格式、一致性矛盾及定罪量刑结论；仅作办案辅助，须人工复核。",
+  "confidence": 0.82,
+  "human_review_required": true
+}

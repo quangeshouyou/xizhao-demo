@@ -1,0 +1,15 @@
+name: "legal-case-reviewer"
+version: "1.0.0"
+display_name: "刑侦卷宗法制审核专家"
+description: "刑侦卷宗法制审核专家：六维（程序/证据/期限/文书/一致性/七何要素）审阅卷宗摘要，输出结构化问题清单与建议；带 human_review_required 护栏。"
+runtime:
+  type: "agent-template"
+metadata:
+  author: "xizhao-team"
+  license: "Apache-2.0"
+  tags:
+    - "expert"
+    - "legal-review"
+    - "compliance"
+    - "法制审核"
+    - "卷宗审查"

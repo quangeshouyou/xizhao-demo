@@ -1,0 +1,55 @@
+# xizhao-case-api 连接器元数据（openJiuwen Agentic Hub 连接器规范）
+# 说明：connector 将外部业务系统（犀照刑侦办案中枢本机 REST 服务）标准化为
+#       可被任意 openJiuwen Agent / WorkSwarm 调用的连接器；同时可作为
+#       “任意本地 REST 业务系统 → openJiuwen Connector”的开源模板复用。
+name: "xizhao-case-api"
+version: "1.0.0"
+kind: "connector"
+display_name: "犀照刑侦办案 API 连接器"
+description: "标准 REST 连接器：把犀照办案中枢本机 8766 主 API 的案件列表、案件总览、智能助手对话、业务 Agent 运行、AI 深度复核、办案待办、用量统计与任意 REST 路径封装为统一 JSON 接口（X-Sync-Token / X-Auth-Token 双令牌鉴权，纯 Python 标准库，可离线自测）。"
+entry: "connector.py"
+runtime:
+  type: "python"
+  entry: "connector.py"
+  module: "connector"
+  class: "XizhaoCaseConnector"
+config:
+  base_url:
+    type: "string"
+    default: "http://127.0.0.1:8766"
+    env: "XIZHAO_BASE_URL"
+    description: "犀照本机 8766 主 API 地址（Windows 版与鸿蒙电脑版同端口同 API）"
+  sync_token:
+    type: "string"
+    secret: true
+    env: "XIZHAO_SYNC_TOKEN"
+    description: "犀照「设置 → 安全 · 同步令牌」中的 32 位 X-Sync-Token（局域网接口鉴权）"
+  auth_token:
+    type: "string"
+    secret: true
+    env: "XIZHAO_AUTH_TOKEN"
+    optional: true
+    description: "登录后获得的 X-Auth-Token；未提供时先调用 login() 获取"
+  timeout:
+    type: "number"
+    default: 30
+    description: "单次请求超时秒数（长任务对话可调大，默认 30s）"
+capabilities:
+  - "health"
+  - "login"
+  - "list_cases"
+  - "case_overview"
+  - "agent_chat"
+  - "agent_run"
+  - "reflect"
+  - "add_todo"
+  - "usage"
+  - "request"
+metadata:
+  author: "xizhao-team"
+  team: "犀照_刑侦全流程AI办案中枢"
+  license: "Apache-2.0"
+  tags: ["connector", "rest", "case-management", "criminal-investigation", "legal", "刑侦办案", "连接器"]
+compatibility:
+  python: ">=3.9"
+  dependencies: []

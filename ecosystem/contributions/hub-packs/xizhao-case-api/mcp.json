@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "xizhao-case-api": {
+      "command": "python",
+      "args": [
+        "connector_mcp.py"
+      ],
+      "env": {
+        "XIZHAO_BASE": "${XIZHAO_BASE}",
+        "XIZHAO_SYNC_TOKEN": "${XIZHAO_SYNC_TOKEN}",
+        "XIZHAO_USER": "${XIZHAO_USER}",
+        "XIZHAO_PASSWORD": "${XIZHAO_PASSWORD}"
+      }
+    }
+  }
+}

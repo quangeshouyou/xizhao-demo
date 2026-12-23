@@ -1,0 +1,23 @@
+{
+  "case_id": "A2026-014",
+  "category": "evidence",
+  "expect": {
+    "forbidden_rules": [
+      "EVID_MISSING_HASH",
+      "EVID_MISSING_DESCRIPTION",
+      "EVID_TRANSFER_UNSEALED",
+      "EVID_STATUS_MISMATCH",
+      "EVID_DUPLICATE_CODE"
+    ],
+    "case_score_min": 99,
+    "case_score_max": 100,
+    "agent_findings": [
+      {
+        "agent_code": "evidence",
+        "keywords": [
+          "哈希完整"
+        ]
+      }
+    ]
+  }
+}

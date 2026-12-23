@@ -1,0 +1,31 @@
+{
+  "id": "spacetime-reachability-kit",
+  "name": "spacetime-reachability-kit",
+  "version": "1.0.0",
+  "package_type": "plugin",
+  "display_name": "时空可达性核验工具包（时间/位置/速度约束推理）",
+  "description": "时空可达性推理：解析事件时间与位置（pos 坐标 / 场景对象 AABB 中心 / 锚点归一化×dims），按步行/慢跑/奔跑/驾车速度阈值判定同主体相邻事件可达性（feasible/tight/impossible/unknown），并检测不同主体的多主体同现（同地点+时间窗口/区间相交）。纯 Python 标准库、可离线运行。",
+  "author": "xizhao-team",
+  "license": "Apache-2.0",
+  "skills": [],
+  "rails": [],
+  "mcps": [],
+  "tools": [
+    {
+      "name": "reachability",
+      "description": "时空可达性核验：输入 scene（dims/objects[{id,name,min,max}]/anchors[{id,label,x,y,z}]）与 events（[{id,subject,time,place,pos,end,source}]）以及 options（walk_mps=1.5,jog_mps=3.0,run_mps=5.0,drive_mps=12.0,same_place_radius=1.5,coincide_window_s=60）；对同一主体相邻事件按时间排序计算时间差/欧氏距离/所需速度并判定状态；对跨主体同现分组；输出 pairs/coincidences/summary 与中文说明。",
+      "entry": "tools/reachability.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "request": { "type": "string", "description": "统一请求体 JSON（文件路径或 JSON 字符串），含 scene/events/options" },
+          "scene": { "type": "string", "description": "可选：场景 JSON（文件路径或 JSON 字符串）" },
+          "events": { "type": "string", "description": "可选：事件 JSON 数组（文件路径或 JSON 字符串）" },
+          "options": { "type": "string", "description": "可选：阈值 JSON（文件路径或 JSON 字符串）" },
+          "output_json": { "type": "string", "description": "可选：将结果 JSON 写入该文件路径" }
+        },
+        "required": []
+      }
+    }
+  ]
+}

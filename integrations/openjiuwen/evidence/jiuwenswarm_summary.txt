@@ -1,0 +1,63 @@
+JiuwenSwarm / WorkSwarm 0.2.10 集群模式 真实运行汇总
+============================================================
+运行日期: 2026-12-20 20:58 ~ 21:06 (+08:00)
+运行时: workswarm 0.2.10（PyPI，装在 Python 3.12.8；JiuwenSwarm 后端）
+启动命令: jiuwenswarm-start.exe all  →  AgentServer 18092 / WebChannel 19000 / Gateway 19001 / Web UI 5173
+模式: Web UI http://localhost:5173 集群模式（Cluster Mode），权限 完全访问权限，模型 deepseek-chat
+接入方式: config.yaml mcp.servers 注册 stdio MCP 服务 xizhao-case-api（真实犀照后端 127.0.0.1:8766）
+用户指令: 请调用 xizhao-case-api 工具读取犀照办案系统中案件 A2026-00001（威海港口仓库盗窃案）的真实数据，然后按卷宗六维审查（程序、证据、期限、文书、一致性、七何要素）分维度给出主要问题、风险清单与补正建议，并注明仅作办案辅助、须人工复核。
+
+团队: 犀照卷宗六维审查小队（TeamLeader 自动组建 7 名成员）
+  @case-data-reader 案件数据读取专员
+  @procedure-reviewer 程序合规审查专家
+  @evidence-reviewer 证据审查专家
+  @deadline-doc-reviewer 期限与文书审查专家
+  @consistency-reviewer 一致性核查专家
+  @seven-w-reviewer 七何要素审查专家
+  @report-integrator 审查报告汇总专家
+
+任务看板: 7/7 完成，执行进度 100%
+  case-fetch → dim-procedure / dim-evidence / dim-deadline-doc / dim-consistency / dim-sevenw → final-report（汇总）
+
+工具调用统计（日志中 Executing tool 行）: 共 234 次
+  read_file              36
+  powershell             32
+  bash                   29
+  view_task              28
+  write_file             27
+  tool_call              19
+  claim_task             14
+  list_files             14
+  send_message           8
+  spawn_teammate         7
+  edit_file              4
+  tool_search            3
+  grep                   3
+  todo_modify            3
+  create_task            2
+  workspace_meta         2
+  build_team             1
+  todo_create            1
+  send_file_to_user      1
+
+其中真实 MCP xizhao-case-api 工具调用（经 tool_call 元工具）: 共 19 次
+  mcp_xizhao-case-api_request                15
+  mcp_xizhao-case-api_list_cases             1
+  mcp_xizhao-case-api_case_overview          1
+  mcp_xizhao-case-api_usage                  1
+  mcp_xizhao-case-api_health                 1
+
+产出物（team-workspace/artifacts/2026-12-20/chat-1/outputs/）:
+  case-A2026-00001-raw-data.md  (16617 bytes)
+  dim1-程序合规审查.md  (20595 bytes)
+  dim2-证据审查.md  (23875 bytes)
+  dim3-4-期限与文书审查.md  (31645 bytes)
+  dim5-一致性审查.md  (28999 bytes)
+  dim6-七何要素审查.md  (19930 bytes)
+  卷宗六维审查报告-A2026-00001.md  (67357 bytes)
+
+服务日志时间范围: 2026-12-20 20:57:27 ~ 2026-12-20 21:07:53
+
+说明: 团队各成员（含数据读取专员经 MCP 实调接口、五维审查专家、汇总专家）均由 JiuwenSwarm 运行时驱动的
+DeepSeek 模型自主规划、调用工具、互相发消息与写文件完成；产出报告明确标注“仅作办案辅助、须人工复核”。
+部分 MCP request 探测返回 404（成员猜测不存在的 REST 路径），已如实记录在底稿中，未做改写。

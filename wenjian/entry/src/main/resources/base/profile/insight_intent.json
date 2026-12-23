@@ -1,0 +1,50 @@
+{
+  "insightIntents": [
+    {
+      "intentName": "StartMeeting",
+      "domain": "Productivity",
+      "intentVersion": "1.0.0",
+      "srcEntry": "./ets/intents/MeetingIntents.ets",
+      "displayName": "开始会议",
+      "displayDescription": "开始记录会议并实时生成纪要与思维图",
+      "keywords": ["开会", "会议记录", "开始会议", "纪要"],
+      "inputParams": [
+        { "name": "meetingTitle", "type": "string", "description": "会议标题", "required": false },
+        { "name": "domain", "type": "string", "description": "行业领域", "required": false }
+      ],
+      "outputParams": [
+        { "name": "meetingId", "type": "string", "description": "会议 ID" }
+      ]
+    },
+    {
+      "intentName": "GenerateMinutes",
+      "domain": "Productivity",
+      "intentVersion": "1.0.0",
+      "srcEntry": "./ets/intents/MeetingIntents.ets",
+      "displayName": "生成纪要",
+      "displayDescription": "把当前或指定会议整理成会议纪要",
+      "keywords": ["生成纪要", "总结会议", "会议总结"],
+      "inputParams": [
+        { "name": "meetingId", "type": "string", "description": "会议 ID，不传则使用当前会议", "required": false }
+      ],
+      "outputParams": [
+        { "name": "minutesId", "type": "string", "description": "纪要 ID" }
+      ]
+    },
+    {
+      "intentName": "QueryActions",
+      "domain": "Productivity",
+      "intentVersion": "1.0.0",
+      "srcEntry": "./ets/intents/MeetingIntents.ets",
+      "displayName": "查询待办",
+      "displayDescription": "查询会议产生的待办事项",
+      "keywords": ["查询待办", "行动项", "待办事项"],
+      "inputParams": [
+        { "name": "meetingId", "type": "string", "description": "会议 ID", "required": false }
+      ],
+      "outputParams": [
+        { "name": "actions", "type": "array", "description": "待办列表" }
+      ]
+    }
+  ]
+}

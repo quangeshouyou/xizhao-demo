@@ -1,0 +1,139 @@
+{
+  "schema": "xizhao-fixture-1",
+  "case_id": "A2026-014",
+  "category": "evidence",
+  "tables": {
+    "cases": [
+      {
+        "id": "A2026-014",
+        "case_no": "A2026-014",
+        "type": "盗窃",
+        "title": "张三盗窃案",
+        "status": "INVESTIGATING",
+        "severity": "NORMAL",
+        "org_id": "org-1",
+        "owner": "张警官",
+        "summary": "2026年1月5日上午，A市B区幸福路12号超市内发生一起盗窃案，犯罪嫌疑人张三因图财，采用撬锁方式进入店内，窃取现金人民币5000元后逃离现场。",
+        "occurred_at": "2026-01-05 08:30:00",
+        "created_at": "2026-01-05 09:00:00"
+      }
+    ],
+    "persons": [
+      {
+        "id": "p-1",
+        "name": "张三",
+        "gender": "男",
+        "id_no": "110101199001011234",
+        "tags": "",
+        "created_at": "2026-01-05 09:10:00"
+      }
+    ],
+    "case_persons": [
+      {
+        "id": "cp-A2026-014-p-1",
+        "case_id": "A2026-014",
+        "person_id": "p-1",
+        "role": "犯罪嫌疑人"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "ev-1",
+        "case_id": "A2026-014",
+        "code": "E-001",
+        "type": "物证",
+        "status": "SEALED",
+        "source": "现场提取",
+        "hash": "a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1a3f1",
+        "description": "超市收银台提取的指纹一枚",
+        "collected_at": "2026-01-05 10:00:00"
+      },
+      {
+        "id": "ev-2",
+        "case_id": "A2026-014",
+        "code": "E-002",
+        "type": "物证",
+        "status": "SUBMITTED",
+        "source": "监控调取",
+        "hash": "b7c2b7c2b7c2b7c2b7c2b7c2b7c2b7c2b7c2b7c2b7c2b7c2b7c2b7c2b7c2b7c2",
+        "description": "超市监控录像光盘一张",
+        "collected_at": "2026-01-05 10:00:00"
+      }
+    ],
+    "documents": [
+      {
+        "id": "doc-1",
+        "case_id": "A2026-014",
+        "type": "立案决定书",
+        "title": "立案决定书",
+        "status": "SEALED",
+        "content": "经审查，决定对张三涉嫌盗窃案立案侦查。",
+        "version": 1,
+        "seal_hash": "c9d4c9d4c9d4c9d4c9d4c9d4c9d4c9d4c9d4c9d4c9d4c9d4c9d4c9d4c9d4c9d4",
+        "created_at": "2026-01-05 09:30:00"
+      },
+      {
+        "id": "doc-2",
+        "case_id": "A2026-014",
+        "type": "证据目录",
+        "title": "证据目录",
+        "status": "SEALED",
+        "content": "证据目录：现场指纹一枚、监控录像一段。",
+        "version": 1,
+        "seal_hash": "c9d4c9d4c9d4c9d4c9d4c9d4c9d4c9d4c9d4c9d4c9d4c9d4c9d4c9d4c9d4c9d4",
+        "created_at": "2026-01-05 09:30:00"
+      },
+      {
+        "id": "doc-3",
+        "case_id": "A2026-014",
+        "type": "讯问笔录",
+        "title": "讯问笔录",
+        "status": "SEALED",
+        "content": "讯问笔录：犯罪嫌疑人张三供述了2026年1月5日上午在A市B区幸福路12号超市内采用撬锁方式窃取现金人民币5000元的事实，其因图财实施上述行为。",
+        "version": 1,
+        "seal_hash": "c9d4c9d4c9d4c9d4c9d4c9d4c9d4c9d4c9d4c9d4c9d4c9d4c9d4c9d4c9d4c9d4",
+        "created_at": "2026-01-05 09:30:00"
+      }
+    ],
+    "deadlines": [
+      {
+        "id": "dl-1",
+        "case_id": "A2026-014",
+        "measure_id": "ms-1",
+        "node_type": "取保候审期限届满",
+        "due_at": "2099-12-31 00:00:00",
+        "status": "PENDING",
+        "legal_basis": "《中华人民共和国刑事诉讼法》第七十九条"
+      }
+    ],
+    "measures": [
+      {
+        "id": "ms-1",
+        "case_id": "A2026-014",
+        "person_id": "p-1",
+        "type": "取保候审",
+        "status": "ACTIVE",
+        "start_at": "2026-01-06 09:00:00",
+        "legal_basis": "《中华人民共和国刑事诉讼法》第七十九条"
+      }
+    ],
+    "properties": [],
+    "meetings": [],
+    "utterances": [],
+    "minutes": [],
+    "scene_annotations": [],
+    "scene_models": [],
+    "ingested_files": [],
+    "case_events": [],
+    "agent_suggestions": [],
+    "agent_proposals": [],
+    "kg_facts": []
+  },
+  "inputs": {
+    "agent_codes": [
+      "evidence"
+    ],
+    "qc_rules": false,
+    "meeting_id": null
+  }
+}

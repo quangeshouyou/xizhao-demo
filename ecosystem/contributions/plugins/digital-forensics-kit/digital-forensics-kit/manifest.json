@@ -1,0 +1,115 @@
+{
+  "id": "digital-forensics-kit",
+  "name": "digital-forensics-kit",
+  "version": "1.0.0",
+  "package_type": "plugin",
+  "display_name": "数字取证基础工具包",
+  "description": "面向刑侦数字取证的四个基础工具：文件哈希校验、PCAP 流量摘要、ZIP/APK 归档清单、时间戳互转。纯 Python 标准库实现，可离线运行，统一输出 JSON。",
+  "author": "xizhao-team",
+  "license": "Apache-2.0",
+  "skills": [],
+  "tools": [
+    {
+      "name": "file_hash",
+      "description": "计算指定文件的 SHA-256、MD5 哈希值与字节大小，输出 JSON（便于电子数据完整性校验与证据固定）。",
+      "entry": "tools/file_hash.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string",
+            "description": "待计算哈希的文件路径"
+          },
+          "algorithms": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["sha256", "md5"]
+            },
+            "default": ["sha256", "md5"],
+            "description": "需要计算的哈希算法列表"
+          },
+          "output_json": {
+            "type": "string",
+            "description": "可选：将结果 JSON 写入该文件路径"
+          }
+        },
+        "required": ["input"]
+      }
+    },
+    {
+      "name": "pcap_summary",
+      "description": "解析经典 PCAP 抓包文件（magic 0xa1b2c3d4 / 0xd4c3b2a1，支持 Ethernet II 下 IPv4 TCP/UDP/ICMP），输出包总数、时间起止、协议分布、Top IP 会话（src→dst）与 Top 端口；支持 --make-sample 生成示例 pcap；PCAPNG 格式返回明确的错误提示。",
+      "entry": "tools/pcap_summary.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string",
+            "description": "待分析的 PCAP 文件路径（与 make_sample 二选一）"
+          },
+          "make_sample": {
+            "type": "string",
+            "description": "可选：生成一个小的示例 PCAP 文件到指定路径，不进行分析"
+          },
+          "top_n": {
+            "type": "integer",
+            "default": 10,
+            "minimum": 1,
+            "description": "Top 会话与 Top 端口的返回条数"
+          },
+          "output_json": {
+            "type": "string",
+            "description": "可选：将结果 JSON 写入该文件路径"
+          }
+        }
+      }
+    },
+    {
+      "name": "archive_inventory",
+      "description": "对 ZIP/APK 归档只读列出全部条目（名称、原始大小、压缩方式、SHA-256），并汇总识别 .so 原生库、.dex、AndroidManifest.xml、META-INF 签名文件等关键文件；不解压到磁盘。",
+      "entry": "tools/archive_inventory.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string",
+            "description": "待清点的 ZIP/APK 文件路径"
+          },
+          "output_json": {
+            "type": "string",
+            "description": "可选：将结果 JSON 写入该文件路径"
+          }
+        },
+        "required": ["input"]
+      }
+    },
+    {
+      "name": "timestamp_convert",
+      "description": "时间戳互转：支持 unix 秒/毫秒、Windows FILETIME（1601 起 100 纳秒）、Chrome/WebKit 时间（1601 起微秒）、OLE Automation 日期及 ISO 8601 输入，输出 UTC/本地 ISO 字符串及全部对应表示。",
+      "entry": "tools/timestamp_convert.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string",
+            "description": "待转换的时间戳（十进制或 0x 十六进制整数/小数）或 ISO 8601 时间字符串"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["auto", "unix_s", "unix_ms", "filetime", "webkit", "ole", "iso"],
+            "default": "auto",
+            "description": "输入类型；auto 时按数值范围自动识别"
+          },
+          "output_json": {
+            "type": "string",
+            "description": "可选：将结果 JSON 写入该文件路径"
+          }
+        },
+        "required": ["input"]
+      }
+    }
+  ],
+  "rails": [],
+  "mcps": []
+}

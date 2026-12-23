@@ -1,0 +1,16 @@
+name: "xizhao-case-api"
+version: "1.0.0"
+display_name: "犀照刑侦办案 API 连接器"
+description: "标准 REST 连接器：封装犀照办案中枢本机 8766 主 API 的 9 个标准动作 + 通用 request 兜底，双令牌鉴权、错误归一、invoke 分发。"
+runtime:
+  type: "agent-mcp"
+metadata:
+  author: "xizhao-team"
+  license: "Apache-2.0"
+  tags:
+    - "connector"
+    - "rest"
+    - "case-api"
+    - "刑侦"
+    - "办案"
+    - "犀照"

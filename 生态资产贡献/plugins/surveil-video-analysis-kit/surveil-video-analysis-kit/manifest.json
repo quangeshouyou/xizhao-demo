@@ -1,0 +1,76 @@
+{
+  "id": "surveil-video-analysis-kit",
+  "name": "surveil-video-analysis-kit",
+  "version": "1.0.0",
+  "package_type": "plugin",
+  "display_name": "监控视频线索分析工具包",
+  "description": "面向监控视频研判的离线工具包：MP4 容器探测、OSD 叠加时间归一化与异常跳变检测、多段视频事件跨视频碰撞关联、抽帧计划生成。",
+  "author": "xizhao-team",
+  "license": "Apache-2.0",
+  "skills": [],
+  "rails": [],
+  "mcps": [],
+  "tools": [
+    {
+      "name": "video_probe",
+      "description": "探测视频元信息：内置纯标准库 MP4/MOV 容器解析（mvhd/mdhd 时长、tkhd 分辨率、hdlr 轨道类型、stsd 编码 fourcc），支持 ffprobe 可用时补充精确信息；输出时长、轨道列表、是否有视频/音频及解析引擎。",
+      "entry": "tools/video_probe.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "input": { "type": "string", "description": "视频文件路径（.mp4/.mov/.m4v 等 MP4 容器）" },
+          "ffprobe": { "type": "string", "description": "可选：ffprobe 可执行文件路径（默认使用内置解析器）" },
+          "output_json": { "type": "string", "description": "可选：结果写入 JSON 文件" }
+        },
+        "required": ["input"]
+      }
+    },
+    {
+      "name": "osd_time_normalize",
+      "description": "从监控画面 OSD 文本/字幕/日志行中识别时间戳（YYYY-MM-DD HH:MM:SS、YYYY/MM/DD、YYYYMMDDHHMMSS、MM-DD HH:MM:SS、中文年月日时分秒等），归一化为 ISO 与 epoch，检测时间倒退跳变与超长间隔，输出时间线 JSON。",
+      "entry": "tools/osd_time_normalize.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "input": { "type": "string", "description": "文本文件路径（每行一条 OSD 文本或字幕）" },
+          "lines": { "type": "array", "items": { "type": "string" }, "description": "可选：直接提供的文本行（与 input 二选一）" },
+          "year": { "type": "integer", "default": 2026, "description": "缺省年份（用于无年份的 MM-DD HH:MM:SS 格式）" },
+          "gap_s": { "type": "integer", "default": 5, "description": "相邻时间戳差值超过该秒数视为间隔异常" },
+          "output_json": { "type": "string", "description": "可选：结果写入 JSON 文件" }
+        }
+      }
+    },
+    {
+      "name": "cross_video_collide",
+      "description": "多段监控视频事件跨视频碰撞关联：按时间重叠/接近窗口 + 目标（人/车/车牌等）一致 + 区域一致计算置信分，输出候选关联对、匹配依据与排序，辅助跨摄像头串并研判。",
+      "entry": "tools/cross_video_collide.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "events": { "type": "string", "description": "事件 JSON 文件路径（数组，每项含 video/start/end/target/region）" },
+          "window_s": { "type": "integer", "default": 60, "description": "跨视频时间接近窗口（秒）" },
+          "min_score": { "type": "number", "default": 0.4, "description": "输出候选的最低置信分" },
+          "output_json": { "type": "string", "description": "可选：结果写入 JSON 文件" }
+        },
+        "required": ["events"]
+      }
+    },
+    {
+      "name": "frame_select_plan",
+      "description": "生成监控视频抽帧计划：支持均匀抽帧、时间比例智能选帧（默认 5 个比例点）与指定时间窗（start-end），输出每个抽帧点的时间、建议文件名与原因。",
+      "entry": "tools/frame_select_plan.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "duration": { "type": "number", "description": "视频时长（秒）" },
+          "frames": { "type": "integer", "default": 5, "description": "抽帧数量" },
+          "mode": { "type": "string", "enum": ["ratio", "uniform"], "default": "ratio", "description": "ratio 按时间比例选帧；uniform 均匀分布" },
+          "window": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2, "description": "可选：时间窗 [start, end]（秒）" },
+          "prefix": { "type": "string", "default": "frame", "description": "文件名前缀" },
+          "output_json": { "type": "string", "description": "可选：结果写入 JSON 文件" }
+        },
+        "required": ["duration"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "package_type": "agent_template",
+  "name": "期限审查专家",
+  "description": "审查拘留、逮捕、侦查羁押、取保候审、监视居住、传唤拘传等办案期限是否超期及延长审批是否完备",
+  "persona": {
+    "dir": "."
+  }
+}

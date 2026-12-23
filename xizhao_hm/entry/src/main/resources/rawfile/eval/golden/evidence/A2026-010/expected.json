@@ -1,0 +1,28 @@
+{
+  "case_id": "A2026-010",
+  "category": "evidence",
+  "expect": {
+    "review_rules": [
+      {
+        "rule_id": "EVID_MISSING_HASH",
+        "severity": "critical",
+        "entity_id": "ev-1"
+      }
+    ],
+    "forbidden_rules": [
+      "EVID_TRANSFER_UNSEALED",
+      "EVID_DUPLICATE_CODE",
+      "EVID_MISSING_DESCRIPTION"
+    ],
+    "case_score_min": 90,
+    "case_score_max": 100,
+    "agent_findings": [
+      {
+        "agent_code": "evidence",
+        "keywords": [
+          "缺少哈希"
+        ]
+      }
+    ]
+  }
+}

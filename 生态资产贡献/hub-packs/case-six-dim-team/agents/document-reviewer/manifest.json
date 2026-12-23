@@ -1,0 +1,8 @@
+{
+  "package_type": "agent_template",
+  "name": "文书审查专家",
+  "description": "审查法律文书种类、格式、要素、签名捺印、日期、编号、送达与归档是否规范齐全",
+  "persona": {
+    "dir": "."
+  }
+}

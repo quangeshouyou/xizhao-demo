@@ -1,0 +1,15 @@
+name: "case-six-dim-team"
+version: "1.0.0"
+display_name: "刑侦卷宗六维审查专家团"
+description: "法制科长 Lead + 6 名领域专家并行审查、统一交接 Schema、合并去重与置信度校准、输出报告与待办建议。"
+runtime:
+  type: "agent-group"
+metadata:
+  author: "xizhao-team"
+  license: "Apache-2.0"
+  tags:
+    - "expert-team"
+    - "case-review"
+    - "legal"
+    - "专家团"
+    - "卷宗审查"

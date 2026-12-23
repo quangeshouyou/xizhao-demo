@@ -1,0 +1,14 @@
+{
+  "modelVersion": "6.0.0",
+  "name": "meetingmaster-agent",
+  "version": "1.0.0",
+  "description": "多Agent协同的鸿蒙会议智能体应用",
+  "main": "",
+  "author": "meetingmaster",
+  "license": "Apache-2.0",
+  "dependencies": {},
+  "devDependencies": {
+    "@ohos/hypium": "1.0.19",
+    "@ohos/hamock": "1.0.0"
+  }
+}

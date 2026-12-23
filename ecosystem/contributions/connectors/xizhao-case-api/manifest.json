@@ -1,0 +1,89 @@
+{
+  "id": "xizhao-case-api",
+  "name": "xizhao-case-api",
+  "version": "1.0.0",
+  "package_type": "connector",
+  "kind": "connector",
+  "display_name": "犀照刑侦办案 API 连接器",
+  "description": "标准 REST 连接器：封装犀照办案中枢本机 8766 主 API（案件、对话、业务 Agent、复核、待办、用量与通用 REST 调用），双令牌鉴权，纯 Python 标准库，可离线自测。",
+  "author": "xizhao-team",
+  "license": "Apache-2.0",
+  "entry": "connector.py",
+  "class": "XizhaoCaseConnector",
+  "config_schema": {
+    "type": "object",
+    "properties": {
+      "base_url": { "type": "string", "default": "http://127.0.0.1:8766" },
+      "sync_token": { "type": "string", "secret": true },
+      "auth_token": { "type": "string", "secret": true },
+      "timeout": { "type": "number", "default": 30 }
+    },
+    "required": ["base_url", "sync_token"]
+  },
+  "actions": [
+    {
+      "name": "health",
+      "method": "GET",
+      "path": "/ping",
+      "description": "健康检查（无需鉴权）"
+    },
+    {
+      "name": "login",
+      "method": "POST",
+      "path": "/auth/login",
+      "description": "账号登录并缓存 X-Auth-Token"
+    },
+    {
+      "name": "list_cases",
+      "method": "GET",
+      "path": "/cases",
+      "params": ["limit"],
+      "description": "分页列出案件"
+    },
+    {
+      "name": "case_overview",
+      "method": "GET",
+      "path": "/case/overview",
+      "params": ["case_id"],
+      "description": "获取案件总览（人员/证据/文书/期限计数与摘要）"
+    },
+    {
+      "name": "agent_chat",
+      "method": "POST",
+      "path": "/agent/chat",
+      "body": ["message", "case_id", "session_id", "channel"],
+      "description": "与犀照智能助手对话（可带案件上下文）"
+    },
+    {
+      "name": "agent_run",
+      "method": "POST",
+      "path": "/agent/run",
+      "body": ["agent_code", "case_id", "input"],
+      "description": "运行指定业务 Agent（证据审查、期限、文书、组卷等）"
+    },
+    {
+      "name": "reflect",
+      "method": "POST",
+      "path": "/agent/reflect",
+      "body": ["case_id", "question", "rounds"],
+      "description": "对案件执行 AI 深度复核"
+    },
+    {
+      "name": "add_todo",
+      "method": "POST",
+      "path": "/agent/todos",
+      "body": ["case_id", "title", "priority"],
+      "description": "新增/更新办案待办（同步到闻简端）"
+    },
+    {
+      "name": "usage",
+      "method": "GET",
+      "path": "/agent/usage",
+      "params": ["case_id"],
+      "description": "查询案件 Agent 用量"
+    }
+  ],
+  "tools": [],
+  "rails": [],
+  "mcps": []
+}

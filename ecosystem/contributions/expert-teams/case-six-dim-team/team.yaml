@@ -1,0 +1,53 @@
+# case-six-dim-team 专家团元数据（openJiuwen Agentic Hub 专家团规范）
+name: "case-six-dim-team"
+version: "1.0.0"
+kind: "expert-team"
+display_name: "刑侦卷宗六维审查专家团"
+description: "由 1 名组长（法制科长 Lead）+ 6 名领域专家（程序/证据/期限/文书/一致性/七何要素）组成的协作专家团：并行审查刑侦卷宗摘要，按统一交接 Schema 返回发现，由 Lead 合并去重、校准置信度并生成审查报告与待办建议。与 SwarmSkill dossier-six-dim-review 角色定义一致，仅作辅助参考，结论须人工复核。"
+entry: "TEAM.md"
+metadata:
+  author: "xizhao-team"
+  team: "犀照_刑侦全流程AI办案中枢"
+  license: "Apache-2.0"
+  tags: ["expert-team", "multi-agent", "dossier-review", "criminal-investigation", "卷宗审查", "专家团", "法制审核"]
+leader:
+  name: "lead-legal-chief"
+  role_file: "members/lead-legal-chief.md"
+  description: "法制科长（组长）：分派任务、合并去重、校准置信度、输出报告与待办建议"
+members:
+  - name: "procedure-reviewer"
+    role_file: "members/procedure-reviewer.md"
+    dimension: "procedure"
+    description: "程序审查专家：立案/管辖/强制措施/讯问/勘验检查/搜查扣押/鉴定/告知等程序合法性"
+  - name: "evidence-reviewer"
+    role_file: "members/evidence-reviewer.md"
+    dimension: "evidence"
+    description: "证据审查专家：来源、提取扣押、保管链、相互印证、非法证据排除线索与证明标准"
+  - name: "deadline-reviewer"
+    role_file: "members/deadline-reviewer.md"
+    dimension: "deadline"
+    description: "期限审查专家：拘留/逮捕/侦查羁押/取保候审/监视居住/传唤拘传期限与延长审批（调用 legal-deadline-cn）"
+  - name: "document-reviewer"
+    role_file: "members/document-reviewer.md"
+    dimension: "document"
+    description: "文书审查专家：文书种类、格式、要素、签名捺印、日期、编号、送达与归档"
+  - name: "consistency-reviewer"
+    role_file: "members/consistency-reviewer.md"
+    dimension: "consistency"
+    description: "一致性审查专家：跨文书人名/身份/时间线/地点/金额/物品数量/罪名表述一致性"
+  - name: "seven-w-reviewer"
+    role_file: "members/seven-w-reviewer.md"
+    dimension: "seven_w"
+    description: "七何要素审查专家：何时/何地/何人/何事/何物/何果/何证 事实链条完整性"
+protocol:
+  mode: "parallel_then_merge"
+  handoff_schema: "examples/handoff_example.json"
+  max_rounds: 2
+  human_review_required: true
+recommended_skills:
+  - "legal-deadline-cn"
+  - "hash-chain-audit"
+recommended_connectors:
+  - "xizhao-case-api"
+compatibility:
+  python: ">=3.9"

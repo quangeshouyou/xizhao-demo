@@ -1,0 +1,20 @@
+{
+  "case_id": "A2026-005",
+  "category": "procedure",
+  "expect": {
+    "review_rules": [
+      {
+        "rule_id": "PROC_MEASURE_NO_DEADLINE",
+        "severity": "warning",
+        "entity_id": "ms-1"
+      }
+    ],
+    "forbidden_rules": [
+      "DL_NO_LEGAL_BASIS",
+      "DL_OVERDUE",
+      "PROC_MEASURE_NO_LEGAL_BASIS"
+    ],
+    "case_score_min": 95,
+    "case_score_max": 100
+  }
+}

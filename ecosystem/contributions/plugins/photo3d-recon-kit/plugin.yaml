@@ -1,0 +1,22 @@
+# photo3d-recon-kit 插件元数据（openJiuwen Agentic Hub 插件规范）
+# 注意：所有字符串字段均使用引号包裹，避免 YAML 解析歧义。
+name: "photo3d-recon-kit"
+version: "1.0.0"
+display_name: "照片/视频 3DGS 重建工具包"
+description: "面向现场还原的多角度照片/视频 → 3D 高斯泼溅（3DGS）重建辅助工具包：媒体清点与重建档位规划、COLMAP 稀疏模型统计与质量评估、标准 3DGS PLY 解析/统计/相似变换对齐（包围盒对齐/居中/缩放/偏航旋转/平移）、重建命令生成与可选执行。核心 3DGS 解析与齐次变换为纯 Python 标准库实现、可离线运行；来源为犀照自研照片重建管线（COLMAP SfM + gsplat 训练 + ICP/包围盒对齐）与原生离线重建模块。"
+runtime:
+  type: "agent-plugin"
+metadata:
+  author: "xizhao-team"
+  license: "Apache-2.0"
+  tags:
+    - "3dgs"
+    - "photo-reconstruction"
+    - "gaussian-splatting"
+    - "colmap"
+    - "3d-scene"
+    - "照片重建"
+    - "现场还原"
+    - "犀照"
+compatibility:
+  python: ">=3.9"

@@ -1,0 +1,79 @@
+{
+  "id": "testimony-scene-verifier",
+  "name": "testimony-scene-verifier",
+  "version": "1.0.0",
+  "package_type": "plugin",
+  "display_name": "言景核验：证言 × 3D 现场物理一致性引擎",
+  "description": "把证人陈述解析成空间断言（可见性/位置/距离），用 3D 场景 AABB 几何做视线遮挡（线段—AABB slab 法，15 点采样）、距离容差与位置外扩判定，并做多份证言互核（同一目标可见性相反 / 位置声称相距>2m），输出中文说明、置信度、补证建议与澄清项。",
+  "author": "xizhao-team",
+  "license": "Apache-2.0",
+  "skills": [],
+  "rails": [],
+  "mcps": [],
+  "tools": [
+    {
+      "name": "parse_testimony",
+      "description": "仅解析中文证言为空间断言草稿（不做几何判断）：观察者位置（我站在/我在/从…/…旁）、可见性断言（看到/没看到/看不见）、目标位置断言（张三蹲在冰箱旁边）、距离断言（米/厘米/步，步≈0.7m；很近/不远处为定性）；可选传入场景标注名称匹配结果与未匹配澄清项。",
+      "entry": "tools/parse_testimony.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "request": { "type": "string", "description": "可选：统一请求体 JSON（文件路径或 JSON 字符串），含 scene/observer/testimony/testimonies" },
+          "testimony": { "type": "string", "description": "证言文本，如“我站在门口，看到张三蹲在冰箱旁边，离我大约3米。”" },
+          "scene": { "type": "string", "description": "可选：场景 JSON（文件路径或 JSON 字符串），仅用于名称匹配标注" },
+          "observer": { "type": "string", "description": "可选：观察者 JSON，如 {\"pos\":[x,y,z],\"yaw_deg\":0}" },
+          "output_json": { "type": "string", "description": "可选：将结果 JSON 写入该文件路径" }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "verify_scene",
+      "description": "言景核验核心：解析证言并用 3D 现场 AABB 几何核验可见性（遮挡比例与遮挡物）、距离（容差 max(0.5m, 30%)）、位置（外扩 0.6m / 中心距>1.5m 判矛盾）；输出每条断言 status/confidence/中文 explanation/blockers/visible_ratio、每份证言 suggestions、多证言 cross_exam、summary（含 score）与 clarifications。支持单证言 testimony 与多份 testimonies。",
+      "entry": "tools/verify_scene.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "request": { "type": "string", "description": "统一请求体 JSON（文件路径或 JSON 字符串）：case_id/scene/observer/testimony/testimonies" },
+          "scene": { "type": "string", "description": "场景 JSON（文件路径或 JSON 字符串）：dims/objects/anchors/rooms" },
+          "testimony": { "type": "string", "description": "单份证言文本" },
+          "testimonies": { "type": "string", "description": "多份证言 JSON（文件路径或字符串）：[{\"id\":\"t1\",\"speaker\":\"证人A\",\"text\":\"...\"}]" },
+          "observer": { "type": "string", "description": "可选：观察者 {\"pos\":[x,y,z],\"yaw_deg\":0}，pos 优先于证言中地点" },
+          "output_json": { "type": "string", "description": "可选：将结果 JSON 写入该文件路径" }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "cross_examine",
+      "description": "多份证言互核：对同一目标的可见性相反（看到 vs 没看到）或对同一目标的位置声称相距>2m（或场景无法同时定位但地名不同）输出冲突条目（a/b id、target、conflict、status、双方原文与解释），并附每份证言核验摘要。",
+      "entry": "tools/cross_examine.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "request": { "type": "string", "description": "统一请求体 JSON（文件路径或 JSON 字符串）" },
+          "scene": { "type": "string", "description": "场景 JSON（文件路径或 JSON 字符串）" },
+          "testimonies": { "type": "string", "description": "多份证言 JSON（文件路径或字符串）" },
+          "testimony": { "type": "string", "description": "可选：单份证言文本（与 testimonies 合并）" },
+          "observer": { "type": "string", "description": "可选：观察者 JSON" },
+          "output_json": { "type": "string", "description": "可选：将结果 JSON 写入该文件路径" }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "list_objects",
+      "description": "列出场景对象/锚点/房间及其 AABB、中心、尺寸与别名提示（门/窗/墙同义组、方位后缀自动剥离），帮助调用方核对证言地点名称与 observer.pos，排查“未在场景中找到”的澄清项。",
+      "entry": "tools/list_objects.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "request": { "type": "string", "description": "统一请求体 JSON（文件路径或 JSON 字符串）" },
+          "scene": { "type": "string", "description": "场景 JSON（文件路径或 JSON 字符串）" },
+          "output_json": { "type": "string", "description": "可选：将结果 JSON 写入该文件路径" }
+        },
+        "required": []
+      }
+    }
+  ]
+}

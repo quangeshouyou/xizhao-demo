@@ -1,0 +1,36 @@
+{
+  "id": "case-six-dim-team",
+  "name": "case-six-dim-team",
+  "version": "1.0.0",
+  "package_type": "expert-team",
+  "kind": "expert-team",
+  "display_name": "刑侦卷宗六维审查专家团",
+  "description": "1 名法制科长 Lead + 6 名领域专家（程序/证据/期限/文书/一致性/七何要素）并行审查卷宗并合并校准输出；与 SwarmSkill dossier-six-dim-review 对齐，须人工复核。",
+  "author": "xizhao-team",
+  "license": "Apache-2.0",
+  "entry": "TEAM.md",
+  "leader": "members/lead-legal-chief.md",
+  "members": [
+    { "name": "procedure-reviewer", "dimension": "procedure", "role_file": "members/procedure-reviewer.md" },
+    { "name": "evidence-reviewer", "dimension": "evidence", "role_file": "members/evidence-reviewer.md" },
+    { "name": "deadline-reviewer", "dimension": "deadline", "role_file": "members/deadline-reviewer.md" },
+    { "name": "document-reviewer", "dimension": "document", "role_file": "members/document-reviewer.md" },
+    { "name": "consistency-reviewer", "dimension": "consistency", "role_file": "members/consistency-reviewer.md" },
+    { "name": "seven-w-reviewer", "dimension": "seven_w", "role_file": "members/seven-w-reviewer.md" }
+  ],
+  "protocol": {
+    "mode": "parallel_then_merge",
+    "handoff_schema": "examples/handoff_example.json",
+    "max_rounds": 2,
+    "human_review_required": true
+  },
+  "related_assets": {
+    "swarm_skill": "dossier-six-dim-review",
+    "skills": ["legal-deadline-cn", "hash-chain-audit"],
+    "connectors": ["xizhao-case-api"],
+    "experts": ["legal-case-reviewer"]
+  },
+  "rails": ["human_review_required", "no_conviction_conclusion", "no_fabricated_law"],
+  "tools": [],
+  "mcps": []
+}

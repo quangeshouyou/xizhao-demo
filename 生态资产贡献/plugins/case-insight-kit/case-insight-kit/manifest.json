@@ -1,0 +1,55 @@
+{
+  "id": "case-insight-kit",
+  "name": "case-insight-kit",
+  "version": "1.0.0",
+  "package_type": "plugin",
+  "display_name": "案件健康度与串并研判工具包",
+  "description": "面向案件研判的离线分析工具包：案卷健康度评分与问题清单、跨案串并加权相似度、假设推演排序与置信度归一化。",
+  "author": "xizhao-team",
+  "license": "Apache-2.0",
+  "skills": [],
+  "rails": [],
+  "mcps": [],
+  "tools": [
+    {
+      "name": "evidence_health",
+      "description": "案卷健康度评估：对案卷 JSON（evidence/documents/deadlines）按证据完整性（哈希/来源/提取时间/保管记录）、证据链连续性、文书规范（编号/日期/签章）、期限合规四个维度评分（百分制），输出问题清单（严重度/对象/说明/建议）与中文摘要。",
+      "entry": "tools/evidence_health.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "case_json": { "type": "string", "description": "案卷 JSON 文件路径或 JSON 字符串" },
+          "output_json": { "type": "string", "description": "可选：结果写入 JSON 文件" }
+        },
+        "required": ["case_json"]
+      }
+    },
+    {
+      "name": "cross_case_link",
+      "description": "跨案串并分析：输入多个案件的实体集合（person/phone/plate/address/item/time），按类型权重（手机号>车牌>人员>地址>物品>时间）计算跨案相似度，输出串并候选对、共享实体与中文依据。",
+      "entry": "tools/cross_case_link.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "cases": { "type": "string", "description": "案件数组 JSON 文件路径或 JSON 字符串" },
+          "min_score": { "type": "number", "default": 0.5, "description": "输出候选的最低相似度" },
+          "output_json": { "type": "string", "description": "可选：结果写入 JSON 文件" }
+        },
+        "required": ["cases"]
+      }
+    },
+    {
+      "name": "hypothesis_rank",
+      "description": "假设推演排序：对假设列表（prior 先验概率、support/contradict 证据权重与可靠性）做对数几率加权更新，输出后验概率、归一化相对置信度、排序与下一步核查建议；输入不完整假设（缺先验）时如实标注。",
+      "entry": "tools/hypothesis_rank.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "hypotheses": { "type": "string", "description": "假设数组 JSON 文件路径或 JSON 字符串" },
+          "output_json": { "type": "string", "description": "可选：结果写入 JSON 文件" }
+        },
+        "required": ["hypotheses"]
+      }
+    }
+  ]
+}

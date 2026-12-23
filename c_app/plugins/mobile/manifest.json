@@ -1,0 +1,10 @@
+{
+  "id": "mobile",
+  "name": "手机备份解析器（Android AB / iOS 备份）",
+  "version": "1.0.0",
+  "accepts_extensions": [".ab", ".zip"],
+  "accepts_magic": ["414e44524f4944204241434b55500a"],
+  "capabilities": ["android-ab", "ios-backup-dir", "ios-backup-zip", "device", "files", "apps", "accounts"],
+  "script": "mobile_parser.py",
+  "limits": {"timeout_sec": 60, "max_output_bytes": 52428800, "max_entities": 100000}
+}

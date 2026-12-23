@@ -1,0 +1,39 @@
+{
+  "case_id": "A2026-011",
+  "category": "evidence",
+  "expect": {
+    "review_rules": [
+      {
+        "rule_id": "EVID_TRANSFER_UNSEALED",
+        "severity": "critical",
+        "entity_id": "ev-1"
+      },
+      {
+        "rule_id": "EVID_STATUS_MISMATCH",
+        "severity": "warning",
+        "entity_id": "ev-1"
+      }
+    ],
+    "forbidden_rules": [
+      "EVID_MISSING_HASH",
+      "PROC_MOVED_NO_OPINION",
+      "DOC_REQUIRED_MISSING"
+    ],
+    "case_score_min": 85,
+    "case_score_max": 100,
+    "agent_findings": [
+      {
+        "agent_code": "evidence",
+        "keywords": [
+          "未封存"
+        ]
+      },
+      {
+        "agent_code": "evidence",
+        "keywords": [
+          "超过 7 日"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "package_type": "agent_template",
+  "name": "证据审查专家",
+  "description": "审查证据来源、提取扣押清单、保管链、证据间相互印证、非法证据排除线索与证明标准",
+  "persona": {
+    "dir": "."
+  }
+}
