@@ -1,0 +1,24 @@
+# equipment-swarm-kit 插件元数据（openJiuwen Agentic Hub 插件规范）
+name: "equipment-swarm-kit"
+version: "1.0.0"
+display_name: "警用装备智能中枢工具包（21 类装备目录 · 白名单规划 · 蜂群任务 · 仿真 · 健康巡检 · 全流程联动）"
+description: "警用装备智能调度离线工具包（纯 Python 标准库）：equip_catalog（21 类装备/协议/动作能力白名单与校验）、equip_plan（多设备蜂群任务规划/设备选择/白名单与参数净化）、equip_sim（确定性虚拟仿真，明确 simulated 标记）、equip_linkage（装备结果转生命点/证据/线索/待办联动草稿）、equip_health（离线/低电量/指令积压/告警巡检）。与犀照后端 /equip/* 接口契约一致，适用于警用装备、无人机/机器人、应急救援设备等多设备智能调度场景。"
+runtime:
+  type: "agent-plugin"
+metadata:
+  author: "xizhao-team"
+  license: "Apache-2.0"
+  tags:
+    - "police-equipment"
+    - "device-orchestration"
+    - "swarm"
+    - "capability-whitelist"
+    - "multi-device"
+    - "health-check"
+    - "equipment-linkage"
+    - "警用装备"
+    - "蜂群"
+    - "多设备联动"
+    - "犀照"
+compatibility:
+  python: ">=3.9"

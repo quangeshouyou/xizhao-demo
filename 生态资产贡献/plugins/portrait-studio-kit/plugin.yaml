@@ -1,0 +1,22 @@
+name: "portrait-studio-kit"
+version: "1.0.0"
+display_name: "刑侦模拟画像室工具包（真实3D人像映射·写实提示词·现场实体结构）"
+description: "面向刑侦模拟画像与目击证人沟通的结构化工具包：嫌疑人/车辆/物证/现场四类特征校验与归一、写实图像生成提示词编译（含负向词与本地 SD1.5 兼容）、特征→真实 3D 人像资产映射（MakeHuman CC0 解剖网格/真实皮肤/眼球/毛发/服装与性别年龄表情形变目标）、现场实体结构与中文方位→归一化坐标、保存载荷（PNG/SHA-256）校验。纯 Python 标准库、离线可运行，源自犀照/闻简自研模拟画像室（真实 3D 人像 Three.js 引擎 + 本地写实扩散引擎 + 跨模块联动）。"
+runtime:
+  type: "agent-plugin"
+metadata:
+  author: "xizhao-team"
+  license: "Apache-2.0"
+  tags:
+    - "portrait"
+    - "forensic-sketch"
+    - "3d-human"
+    - "photorealistic"
+    - "prompt"
+    - "模拟画像"
+    - "目击证人"
+    - "真实3D人像"
+    - "现场还原"
+    - "犀照"
+compatibility:
+  python: ">=3.9"

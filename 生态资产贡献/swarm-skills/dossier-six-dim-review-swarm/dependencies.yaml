@@ -1,0 +1,21 @@
+skills: []
+
+tools:
+  - name: mcp_xizhao-case-api_list_cases
+    required: true
+    purpose: 列出办案系统中的案件，确认目标案件编号（case_no）存在
+  - name: mcp_xizhao-case-api_case_overview
+    required: true
+    purpose: 读取案件总览（案件字段/counts/证据/文书/事件/期限/标注计数等），六维审查的核心数据来源
+  - name: mcp_xizhao-case-api_usage
+    required: false
+    purpose: 查询案件 AI 用量（空结果也如实记录为数据缺口）
+  - name: mcp_xizhao-case-api_health
+    required: false
+    purpose: 探测犀照后端与 xizhao-case-api MCP 服务是否可用（依赖预检用）
+  - name: mcp_xizhao-case-api_request
+    required: false
+    purpose: 只读通用 REST 兜底（method=GET），用于核对总览之外的只读接口；404/错误如实记录
+  - name: mcp_xizhao-case-api_add_todo
+    required: false
+    purpose: 将优先补正事项写入办案待办（仅用户明确批准后使用，写操作）

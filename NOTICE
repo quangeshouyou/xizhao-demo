@@ -1,0 +1,20 @@
+犀照 · 刑侦全流程 AI 办案中枢 —— openJiuwen 生态资产贡献
+Copyright 2026 犀照_刑侦全流程AI办案中枢 (xizhao-team)
+
+本目录下的全部生态资产（skills / swarm-skills / plugins / connectors / experts / expert-teams
+及其示例与测试）均为团队原创，无第三方代码，示例数据均为脱敏或模拟数据，不含真实公民个人信息与密钥。
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use these files except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+
+声明：资产中的法律期限计算、卷宗审查、法制审核专家/专家团输出仅为办案辅助参考，
+不构成法律意见、鉴定意见或定性结论，须由具备资质的办案人员与法制民警人工复核。

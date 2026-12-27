@@ -1,0 +1,20 @@
+{
+  "case_id": "A2026-023",
+  "category": "deadline",
+  "expect": {
+    "review_rules": [
+      {
+        "rule_id": "DL_INVALID_DUE_AT",
+        "severity": "warning",
+        "entity_id": "dl-1"
+      }
+    ],
+    "forbidden_rules": [
+      "DL_OVERDUE",
+      "DL_NO_LEGAL_BASIS",
+      "PROC_MEASURE_NO_DEADLINE"
+    ],
+    "case_score_min": 95,
+    "case_score_max": 100
+  }
+}

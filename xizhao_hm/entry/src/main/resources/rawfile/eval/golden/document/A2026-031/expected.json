@@ -1,0 +1,19 @@
+{
+  "case_id": "A2026-031",
+  "category": "document",
+  "expect": {
+    "review_rules": [
+      {
+        "rule_id": "DOC_REQUIRED_MISSING",
+        "severity": "warning"
+      }
+    ],
+    "forbidden_rules": [
+      "DOC_CONTENT_EMPTY",
+      "PROC_DOC_STATUS_INVALID",
+      "DOC_TITLE_TYPE_MISMATCH"
+    ],
+    "case_score_min": 95,
+    "case_score_max": 100
+  }
+}

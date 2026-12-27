@@ -1,0 +1,11 @@
+{
+  "color": [
+    { "name": "start_window_background", "value": "#0B1020" },
+    { "name": "quantum_blue", "value": "#4F8CFF" },
+    { "name": "energy_cyan", "value": "#22D3EE" },
+    { "name": "accent_purple", "value": "#A855F7" },
+    { "name": "bg_deep", "value": "#0B1020" },
+    { "name": "bg_gradient", "value": "#111A3A" },
+    { "name": "glass_white", "value": "#14FFFFFF" }
+  ]
+}

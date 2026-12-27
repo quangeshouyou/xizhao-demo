@@ -1,0 +1,4 @@
+#include <windows.h>
+1 ICON "app.ico"
+4001 RCDATA "assets/avatar/human_idle.png"
+4002 RCDATA "assets/avatar/human_blink.png"

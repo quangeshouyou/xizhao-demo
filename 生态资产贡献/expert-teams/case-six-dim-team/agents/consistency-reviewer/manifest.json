@@ -1,0 +1,8 @@
+{
+  "package_type": "agent_template",
+  "name": "一致性审查专家",
+  "description": "审查跨文书的人名、身份信息、时间线、地点、金额、物品数量、罪名表述等是否前后一致、无矛盾",
+  "persona": {
+    "dir": "."
+  }
+}

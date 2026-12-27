@@ -1,0 +1,11 @@
+{
+  "app": {
+    "bundleName": "com.meetingmaster.agent",
+    "vendor": "meetingmaster",
+    "versionCode": 1000002,
+    "versionName": "1.0.2",
+    "icon": "$media:app_icon",
+    "label": "$string:app_name",
+    "description": "$string:app_desc"
+  }
+}

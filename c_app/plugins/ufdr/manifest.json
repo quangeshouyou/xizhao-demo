@@ -1,0 +1,10 @@
+{
+  "id": "ufdr",
+  "name": "UFDR 取证报告解析器",
+  "version": "1.0.0",
+  "accepts_extensions": [".ufdr"],
+  "accepts_magic": ["504b0304"],
+  "capabilities": ["ufdr-zip", "report-xml", "device", "account", "message", "call", "contact", "file", "location", "event"],
+  "script": "ufdr_parser.py",
+  "limits": {"timeout_sec": 60, "max_output_bytes": 52428800, "max_entities": 100000}
+}

@@ -1,0 +1,27 @@
+{
+  "case_id": "A2026-030",
+  "category": "document",
+  "expect": {
+    "review_rules": [
+      {
+        "rule_id": "DOC_REQUIRED_MISSING",
+        "severity": "critical"
+      }
+    ],
+    "forbidden_rules": [
+      "DOC_CONTENT_EMPTY",
+      "DOC_TITLE_TYPE_MISMATCH",
+      "PROC_CASE_NO_MISSING"
+    ],
+    "case_score_min": 70,
+    "case_score_max": 90,
+    "agent_findings": [
+      {
+        "agent_code": "document",
+        "keywords": [
+          "缺少必需文书"
+        ]
+      }
+    ]
+  }
+}

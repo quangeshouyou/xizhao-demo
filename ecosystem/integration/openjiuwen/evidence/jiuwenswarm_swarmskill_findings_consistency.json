@@ -1,0 +1,130 @@
+{
+  "role": "consistency-reviewer",
+  "dimension": "consistency",
+  "task_id": "t5-consistency",
+  "case_no": "A2026-00001",
+  "case_id": "case_demo_1",
+  "reviewed_at": "2026-12-21 21:40 +08:00",
+  "data_sources": [
+    "outputs/A2026-00001-数据底稿.md（case-data-reader，记录于 2026-12-21 21:35）",
+    "本轮独立复核：mcp_xizhao-case-api_case_overview(case_id=A2026-00001) 与 (case_id=case_demo_1)，两者返回一致",
+    "本轮独立复核：mcp_xizhao-case-api_list_cases(limit=50)、mcp_xizhao-case-api_usage(case_id=A2026-00001)"
+  ],
+  "seq_continuity": {
+    "conclusion": "存在断档（不连续）",
+    "seq_present": [31, 32, 33, 34, 35, 36, 37, 38, 39, 133],
+    "total_events": 10,
+    "contiguous_block": "31–39 连续 9 条，无缺号、无重复",
+    "gaps": ["1–30（30 个）", "40–132（93 个）"],
+    "gap_count": 123,
+    "max_seq": 133,
+    "note": "events 数组无总数字段，无法判断 API 是否分页截断；断档原因（数据未生成/未入库/接口未返回）无法判断，见 findings[0]。"
+  },
+  "findings": [
+    {
+      "dimension": "consistency",
+      "severity": "high",
+      "item": "事件 seq 断档：seq 1–30 与 40–132 共 123 个序号缺失，事件流不连续",
+      "basis": "出处A：case_overview → events[] 中 seq 实测取值 = 31,32,33,34,35,36,37,38,39,133（共10条，31–39连续、133孤立）；出处B：seq 最大值 133 本身（seq 133「admin/组卷/存在缺件/2026-12-20 17:43:23」）及 events 数组按接口序列从 1 起递增的序号语义",
+      "items": ["seq 缺号 1–30（30 个）", "seq 缺号 40–132（93 个）", "总计缺号 123 个"],
+      "detail": "原始值对照：events[].seq = [133,39,38,37,36,35,34,33,32,31]。若 seq 为递增事件序号，则在 seq 31 之前应有 1–30，在 seq 39 与 133 之间应有 40–132，共 123 个序号未出现在本次返回中。31–39 内部无缺号无重复。events 数组无 total/page 字段，断档是因数据缺失、接口截断还是序号本身跳号，无法判断。",
+      "suggestion": "建议人工核实：通过办案系统完整事件日志（含分页/total 字段）导出 seq 1–30、40–132 的记录，确认缺失原因；在补齐前，不得以现有 10 条事件作为完整时间线使用。",
+      "confidence": 0.9
+    },
+    {
+      "dimension": "consistency",
+      "severity": "low",
+      "item": "events 数组返回顺序与 seq 升序不一致（seq 133 排在首位，其后为降序 seq 39→31）",
+      "basis": "出处A：case_overview → events 数组下标顺序 = [133, 39, 38, 37, 36, 35, 34, 33, 32, 31]；出处B：同数组 seq 字段值本身（升序应为 31,32,…,39,133）",
+      "detail": "原始值对照：events[0].seq = 133（at=2026-12-20 17:43:23），events[1..9].seq = 39,38,37,36,35,34,33,32,31（at=2026-12-12 13:45:57 → 12:48:36）。数组顺序既非 seq 升序也非 seq 降序，为「最新一条置顶 + 其余降序」的混合排序。仅凭现有字段无法判断 12 月 20 日的 seq 133 排首位是系统排序需求还是数据异常，不构成实体矛盾，但若下游按数组顺序理解为时间先后会失真。",
+      "suggestion": "建议人工核实 events 接口的排序约定（是否「置顶最新」）；下游使用时间线时按 seq 或 at 字段显式重排，勿依赖数组下标顺序。",
+      "confidence": 0.8
+    },
+    {
+      "dimension": "consistency",
+      "severity": "medium",
+      "item": "事件时间「组卷/存在缺件」与案件状态「TRANSFERRED（已移送）」并存，且 occurred_at 为空串，案发时间无法与事件时间线锚定",
+      "basis": "出处A：case.status = \"TRANSFERRED\"（case_overview → case.status/top-level status；list_cases 同为 TRANSFERRED）；出处B：events 中 seq 133 = {actor:\"admin\", kind:\"组卷\", detail:\"存在缺件\", at:\"2026-12-20 17:43:23\"}，且 case.occurred_at = \"\"（空字符串）",
+      "detail": "原始值对照：status=\"TRANSFERRED\"（未给出状态变更时间字段，接口未返回）；最新事件 seq 133 at=2026-12-20 17:43:23 的内容为「组卷：存在缺件」。两者数据都在。案件状态字段已为「移送」，而现有事件中没有与之对应的「移送」类事件（10 条事件仅为文件入库/现场标注/组卷）。同时 case.occurred_at 为空串，而 events 全部在 2026-12-12 至 2026-12-20 之间，证据 EV-0001 描述为「东门监控 22:13-22:31 片段」、summary 称「夜间」，均无日期，案发时间与事件时间序列无法对齐。状态流转与最新事件是否矛盾、occurred_at 为空是否为数据录入缺失，无法从现有字段判断，列为需人工核实的疑点。",
+      "suggestion": "建议人工核实：调取案件状态变更记录（status_history / 移送时间）与案发时间 occurred_at 的录入来源，确认 TRANSFERRED 状态对应的时间节点及组卷后是否存在缺件补正事件；以补正后的数据更新底稿。",
+      "confidence": 0.7
+    },
+    {
+      "dimension": "consistency",
+      "severity": "medium",
+      "item": "事件 seq 34–39 与证据记录缺乏显式关联字段，仅可凭 code/时间/文字推断对应；FILE-30268cad 无对应入库 detail 事件",
+      "basis": "出处A：evidences[].code = [FILE-73db487f, FILE-2f86b7c0, FILE-30268cad, EV-0001]，collected_at = [2026-12-12 13:45:57, 2026-12-12 13:05:07, 2026-12-12 12:48:36, 2026-12-08 14:08:45]；出处B：events[].detail（seq 38=\"FILE-73db487f\"、seq 32=\"FILE-2f86b7c0\"；seq 39/35/33/31=\"3DGS模型入库\"；seq 37/34=\"现场模型参数\"、seq 36=\"现场环境\"），events 对象仅含 seq/actor/kind/detail/at 五字段，无 evidence_id 关联字段",
+      "detail": "原始值对照：证据 FILE-73db487f.collected_at=13:45:57 与 seq 38/39 的 at=13:45:57 一致；FILE-2f86b7c0.collected_at=13:05:07 与 seq 32/33 的 at=13:05:07 一致；FILE-30268cad.collected_at=12:48:36 仅与 seq 31「3DGS模型入库」的 at=12:48:36 一致，但事件 detail 中未出现 code「FILE-30268cad」（另两条三维重建证据均有同名 code 事件）。EV-0001 的 collected_at=2026-12-08 14:08:45 在 10 条事件中无对应事件。因 events 无关联对象字段，上述对应关系属「时间与文字推断」，非字段级确认；缺失的 seq 1–30/40–132 中是否含 FILE-30268cad、EV-0001 的入库事件无法判断。",
+      "suggestion": "建议人工核实：在完整事件日志中查找 FILE-30268cad 与 EV-0001 的入库/提取事件，确认证据与事件的对应关系；建议办案系统为 events 增加关联对象字段以便程序化核对。",
+      "confidence": 0.6
+    },
+    {
+      "dimension": "consistency",
+      "severity": "high",
+      "item": "案件摘要与证据明细不一致：summary 称「现场留有足迹」，但 4 条证据明细中无足迹类证据",
+      "basis": "出处A：case.summary = \"夜间仓库物资被盗，现场留有足迹与监控片段。\"；出处B：evidences[] 共 4 条的 type 字段 = [\"三维重建\",\"三维重建\",\"三维重建\",\"监控视频\"]，4 条证据均无类型为「足迹/痕迹/物证」的记录，全部 description 中亦未出现「足迹」字样",
+      "detail": "原始值对照：summary 文字含「足迹」与「监控片段」两项；证据明细中「监控片段」可由 EV-0001「东门监控 22:13-22:31 片段」印证，而「足迹」在全部 4 条证据（3 条 3DGS 三维重建 + 1 条监控视频）中无任何记录。摘要文字与结构化证据明细存在矛盾：摘要所述要素之一在证据明细中无对应项。是否因证据未录入/明细接口未返回（evidences 数组本身已被接口返回 4 条，且 counts.evidence=4）、抑或摘要为模板生成，无法判断，不作实体认定。",
+      "suggestion": "建议人工核实：确认现场是否确有足迹勘查记录及对应证据材料（如足迹照片、提取笔录、鉴定意见）；若存在而未在系统登记，补录入卷；若确无足迹证据，修正 summary 表述。",
+      "confidence": 0.75
+    },
+    {
+      "dimension": "consistency",
+      "severity": "medium",
+      "item": "证据 status 分布与案件 status「TRANSFERRED」并存：3 条三维重建证据仍为 DISCOVERED（未封存/未登记入库状态），仅 1 条为 SEALED",
+      "basis": "出处A：case.status = \"TRANSFERRED\"（case_overview）；出处B：evidences[].status = [\"DISCOVERED\",\"DISCOVERED\",\"DISCOVERED\",\"SEALED\"]，其中 3 条三维重建证据（FILE-73db487f / FILE-2f86b7c0 / FILE-30268cad）status 均为 DISCOVERED",
+      "detail": "原始值对照：案件已处于 TRANSFERRED（已移送）状态，但 4 条证据中有 3 条 status 为 DISCOVERED（另有 events seq 133「组卷：存在缺件」2026-12-20）。同时这 3 条证据的 collected_at（2026-12-12）与对应「文件入库」「现场标注」事件时间一致，说明其已入库。status 的取值语义（DISCOVERED 是否代表「仅发现未固定」）由系统定义，接口未返回枚举说明，无法判断该状态与 TRANSFERRED 是否构成实质冲突，列为需人工核实的疑点。",
+      "suggestion": "建议人工核实：确认 DISCOVERED 状态枚举含义及移送时证据应处于何种状态；核对 3 条三维重建证据的封存/固定手续记录，并与 seq 133「存在缺件」相互印证。",
+      "confidence": 0.6
+    },
+    {
+      "dimension": "consistency",
+      "severity": "low",
+      "item": "证据 EV-0001 的 collected_at 与案件 created_at 完全相同（精确到秒），且早于其余 3 条证据入库时间",
+      "basis": "出处A：ev_demo_1.collected_at = \"2026-12-08 14:08:45\"；出处B：case.created_at = \"2026-12-08 14:08:45\"（top-level created_at 同值）",
+      "detail": "原始值对照：EV-0001.collected_at = 2026-12-08 14:08:45 与 case.created_at = 2026-12-08 14:08:45 精确到秒一致；其余 3 条三维重建证据 collected_at 为 2026-12-12 12:48:36 / 13:05:07 / 13:45:57。证据「收集时间」与案件「创建时间」完全相同（秒级一致），可能为系统默认赋值或占位值，不构成确定矛盾（无第三处数据可对照），但需人工确认是否为真实提取时间的录入。",
+      "suggestion": "建议人工核实 EV-0001 监控视频的实际调取/提取时间及是否有调取笔录或提取清单佐证。",
+      "confidence": 0.5
+    },
+    {
+      "dimension": "consistency",
+      "severity": "low",
+      "item": "seq 37 与 seq 34 的 kind/detail 完全重复（「现场标注/现场模型参数」），且 annotations 计数 15 条明细未返回，标注数与事件数无法对应",
+      "basis": "出处A：events 中 kind=\"现场标注\" 共 3 条 = seq 37（现场模型参数，13:45:54）、seq 36（现场环境，13:30:17）、seq 34（现场模型参数，13:05:10）；出处B：case_overview → annotation_count = 15，且 overview 未返回 annotations 明细数组，GET /cases/case_demo_1/annotations 与 ?limit=100 均 HTTP 404 接口不存在",
+      "detail": "原始值对照：annotation_count=15；可对应的「现场标注」事件仅 3 条（seq 34、36、37），其中 seq 34 与 seq 37 的 kind/detail 文字完全相同，仅时间与 seq 不同。因 annotations 明细接口未返回，无法判断 15 条标注与 3 条标注事件之间的对应关系，也无法判断 seq 34 与 seq 37 是否为两次真实独立的标注操作。列为「无法判断」，不作矛盾认定。",
+      "suggestion": "建议人工核实：调取 15 条标注的明细（标注内容、坐标、标注人、时间、关联证据），确认与 3 条标注事件的对应关系。",
+      "confidence": 0.5
+    }
+  ],
+  "consistent_checks": [
+    {"item": "case_no 一致性", "result": "一致", "detail": "case.case_no = top-level case_no = \"A2026-00001\"；list_cases 同条目 case_no=\"A2026-00001\""},
+    {"item": "id 一致性", "result": "一致", "detail": "case.id = top-level case_id = \"case_demo_1\"；list_cases 同条目 id=\"case_demo_1\""},
+    {"item": "title 一致性", "result": "一致", "detail": "case.title = top-level title = list_cases.title = \"威海港口仓库盗窃案\""},
+    {"item": "status 一致性", "result": "一致", "detail": "case.status = top-level status = list_cases.status = \"TRANSFERRED\""},
+    {"item": "created_at 一致性", "result": "一致", "detail": "case.created_at = top-level created_at = \"2026-12-08 14:08:45\""},
+    {"item": "counts.evidence vs evidence_count vs evidences 明细条数", "result": "一致", "detail": "counts.evidence=4，evidence_count=4，evidences 数组长度=4"},
+    {"item": "counts.persons vs person_count", "result": "一致", "detail": "counts.persons=0，person_count=0；明细接口未返回（persons 接口 404），无法进一步核对，但不构成矛盾"},
+    {"item": "counts.documents（=3）与明细", "result": "无法判断", "detail": "counts.documents=3，但 overview 未返回 documents 明细数组且 GET /cases/case_demo_1/documents 404 → 无第二处数据可对照，不列为矛盾"},
+    {"item": "counts.deadlines（=1）与明细", "result": "无法判断", "detail": "counts.deadlines=1，deadlines 明细接口未返回（404）→ 无法判断，不列为矛盾"},
+    {"item": "annotation_count（=15）与明细", "result": "无法判断", "detail": "annotation_count=15，annotations 明细接口未返回（404）→ 无法判断，不列为矛盾（相关疑点见 findings[7]）"},
+    {"item": "seq 31–39 内部连续性", "result": "一致", "detail": "31,32,33,34,35,36,37,38,39 连续 9 条，无缺号、无重复"},
+    {"item": "seq 39→31 与 at 的单调性", "result": "一致", "detail": "seq 31（12:48:36）→ 39（13:45:57）随 seq 增大 at 非降，单调递增一致；seq 133（2026-12-20 17:43:23）晚于 39 且 seq 更大，一致（仅数组位置未按 seq 排序，见 findings[1]）"},
+    {"item": "usage 与状态字段", "result": "一致", "detail": "usage summary.calls=0、by_role/by_model/usage 均为空数组，内部自洽；usage 接口无案件数据冲突可对照"},
+    {"item": "case_overview(A2026-00001) vs case_overview(case_demo_1)", "result": "一致", "detail": "两次调用返回逐字段一致（底稿 #2 与 #25 记录一致，本轮复核亦一致）"},
+    {"item": "case.type 与 title/summary", "result": "一致", "detail": "type=\"THEFT\" 与 title「盗窃案」、summary「被盗」语义方向一致（不做实体评价）"}
+  ],
+  "cannot_determine": [
+    "documents=3 的明细与字段（接口未返回，HTTP 404）",
+    "deadlines=1 的明细（接口未返回，HTTP 404）",
+    "annotations=15 的明细（接口未返回，HTTP 404）",
+    "persons 明细（计数为 0，明细接口未返回）",
+    "occurred_at 空串的真实案发时间（接口返回空串）",
+    "seq 1–30、40–132 缺失事件的内容与存在性（接口未返回，events 仅 10 条且无 total 字段）",
+    "events 与 evidences/documents 的字段级关联（events 对象无关联对象字段）",
+    "DISCOVERED / SEALED / TRANSFERRED / HIGH 等枚举值的官方语义（接口未返回枚举定义）",
+    "案件状态变更时间与状态流转历史（接口未返回）"
+  ],
+  "coverage_note": "本轮对 case 字段间（id/case_no/title/status/created_at 与顶层及 list_cases 对照）、counts 与顶层计数（evidence/persons 一致；documents/deadlines/annotations 明细缺失→无法判断）、证据明细与计数（4=4 一致；summary「足迹」与证据 type 明细不一致）、事件时间线 seq 连续性（31–39 连续、133 孤立，缺 1–30 与 40–132 共 123 个，断档结论：存在断档）、数组排序（seq 133 置顶、其余降序）、摘要文字与结构化字段（足迹无对应证据；夜间/监控片段有对应）、事件与证据对应（仅可凭 code/时间推断，FILE-30268cad 无同名 code 事件）等维度完成了逐项比对。只报告「两处数据都在且冲突」的确定项与明确标注「无法判断」的疑点，未对任何矛盾作实体裁决（罪与非罪、立案/不立案、证据效力等均不在本维度）。data_sources 中列出的独立复核数据由本轮经 MCP 只读接口重新获取，与底稿一致。",
+  "confidence": 0.72,
+  "human_review_required": true,
+  "disclaimer": "本审查仅作办案辅助，须人工复核；不构成法律意见，不对案件作实体认定。"
+}

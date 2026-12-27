@@ -1,0 +1,22 @@
+# sign-language-3d-kit 插件元数据（openJiuwen Agentic Hub 插件规范）
+name: "sign-language-3d-kit"
+version: "1.0.0"
+display_name: "手语 3D 数字人工具包（gloss 校验 / 拼音指语 / 词典校验）"
+description: "手语句子级 3D 数字人配套离线工具：validate_gloss（校验中文→手语 gloss JSON schema/类型/表情/长度/计数）、fingerspell（拼音→字母指语序列校验与归一）、dict_validate（手语词典 JSON/CSV 导入校验：重复/缺拼音/非法字符）。纯 Python 标准库、可离线运行；来源为犀照/闻简手语 3D 数字人自研实现（sign_sentence.js / sign_dict_admin.js / /sign/lang）。"
+runtime:
+  type: "agent-plugin"
+metadata:
+  author: "xizhao-team"
+  license: "Apache-2.0"
+  tags:
+    - "sign-language"
+    - "3d-avatar"
+    - "accessibility"
+    - "gloss"
+    - "fingerspell"
+    - "手语"
+    - "数字人"
+    - "无障碍"
+    - "犀照"
+compatibility:
+  python: ">=3.9"

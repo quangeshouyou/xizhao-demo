@@ -1,0 +1,59 @@
+{
+  "id": "meeting-audio-transcribe-kit",
+  "name": "meeting-audio-transcribe-kit",
+  "version": "1.0.0",
+  "package_type": "plugin",
+  "display_name": "会议音轨提取与转写工具包",
+  "description": "从会议录音或现场视频中提取音轨为 16kHz 单声道 PCM WAV，并调用语音识别输出转写文本。三个工具：extract_audio_wav（抽轨）、transcribe_wav（转写）、meeting_audio_transcribe（抽轨+转写管线）。",
+  "author": "xizhao-team",
+  "license": "Apache-2.0",
+  "skills": [],
+  "rails": [],
+  "mcps": [],
+  "tools": [
+    {
+      "name": "extract_audio_wav",
+      "description": "从音频或视频文件中提取音轨并规整为 16kHz 单声道 16-bit PCM WAV。WAV(PCM) 输入纯 Python 标准库完成；视频/其它压缩音频需本机 ffmpeg。输出 JSON（含 wav_path、时长、引擎）。",
+      "entry": "tools/extract_audio.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "input": { "type": "string", "description": "输入音频或视频文件路径（wav/mp3/m4a/mp4/mov/mkv/webm 等）" },
+          "output": { "type": "string", "description": "可选：输出 WAV 路径（缺省用临时文件）" },
+          "sample_rate": { "type": "integer", "default": 16000, "description": "目标采样率（默认 16000）" }
+        },
+        "required": ["input"]
+      }
+    },
+    {
+      "name": "transcribe_wav",
+      "description": "把 WAV 以 base64 提交到犀照桌面后端的语音识别接口（POST /voice/asr，豆包 ASR）并返回转写文本。",
+      "entry": "tools/transcribe_audio.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "wav": { "type": "string", "description": "16kHz 单声道 WAV 文件路径" },
+          "base_url": { "type": "string", "default": "http://127.0.0.1:8766", "description": "犀照后端地址" },
+          "token": { "type": "string", "description": "X-Sync-Token（本机后端需要）" },
+          "timeout": { "type": "integer", "default": 120, "description": "超时秒数" }
+        },
+        "required": ["wav"]
+      }
+    },
+    {
+      "name": "meeting_audio_transcribe",
+      "description": "一键管线：对会议录音/现场视频抽轨为 16kHz 单声道 WAV 并调用语音识别，输出 {ok, text, chars, duration_sec, engine} JSON，供智能体写入会议/审讯转写。",
+      "entry": "tools/meeting_audio_transcribe.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "input": { "type": "string", "description": "会议录音或视频文件路径" },
+          "base_url": { "type": "string", "default": "http://127.0.0.1:8766", "description": "犀照后端地址" },
+          "token": { "type": "string", "description": "X-Sync-Token" },
+          "output": { "type": "string", "description": "可选：保留 WAV 的输出路径" }
+        },
+        "required": ["input"]
+      }
+    }
+  ]
+}

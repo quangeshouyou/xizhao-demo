@@ -1,0 +1,38 @@
+{
+  "case_id": "A2026-001",
+  "category": "procedure",
+  "expect": {
+    "forbidden_rules": [
+      "PROC_CASE_NO_MISSING",
+      "PROC_MOVED_NO_OPINION",
+      "PROC_NOPROSEC_NO_BASIS",
+      "EVID_MISSING_HASH",
+      "EVID_TRANSFER_UNSEALED",
+      "EVID_STATUS_MISMATCH",
+      "DL_OVERDUE",
+      "DL_NO_LEGAL_BASIS",
+      "DOC_REQUIRED_MISSING",
+      "DOC_CONTENT_EMPTY",
+      "DOC_TITLE_TYPE_MISMATCH",
+      "CONS_ACTION_NO_OWNER",
+      "CONS_ACTION_NO_DUE",
+      "FACT_MISSING_WHEN",
+      "FACT_MISSING_WHERE",
+      "FACT_MISSING_WHO",
+      "FACT_MISSING_WHAT",
+      "FACT_MISSING_HOW",
+      "FACT_MISSING_WHY",
+      "FACT_MISSING_OBJECT"
+    ],
+    "case_score_min": 98,
+    "case_score_max": 100,
+    "agent_findings": [
+      {
+        "agent_code": "evidence",
+        "keywords": [
+          "哈希完整"
+        ]
+      }
+    ]
+  }
+}

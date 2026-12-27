@@ -1,0 +1,129 @@
+{
+  "id": "signal-localization-kit",
+  "name": "signal-localization-kit",
+  "version": "1.1.0",
+  "package_type": "plugin",
+  "display_name": "应急无线信号定位工具包（RSSI 测距/多站交叉 · 指纹 kNN · ARPA 预测）",
+  "description": "应急无线信号定位离线算法工具（纯 Python 标准库）：rssi_localize（RSSI→距离、锚点自校准、双站圆交会候选与多站加权最小二乘）、fingerprint_match（信号指纹 kNN）、arpa_cpa（速度/航向/预测与 CPA/TCPA 避碰风险）。适用于搜救、消防、室内定位与人员/设备搜寻。",
+  "author": "xizhao-team",
+  "license": "Apache-2.0",
+  "skills": [],
+  "rails": [],
+  "mcps": [],
+  "tools": [
+    {
+      "name": "rssi_localize",
+      "description": "基于多台站 RSSI 做定位：对数距离路径损耗换算距离；可选 calibration_pairs 最小二乘拟合 path_n/tx_power；2 台站输出圆交会两个镜像候选（ambiguous）；≥3 台站用 Gauss-Newton 加权最小二乘求位置与置信半径。输入 JSON（stations+可选 tx_power/path_n/calibration_pairs）；输出 estimate/candidates/distances/calibration；非法输入返回 ok=false 且退出码 1。",
+      "entry": "tools/rssi_localize.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "stations": {
+            "type": "array",
+            "description": "[{x,y,rssi}] 台站局部坐标(米)与观测 RSSI(dBm)，至少 2 个"
+          },
+          "tx_power": {
+            "type": "number",
+            "description": "1 米参考 RSSI (dBm)，默认 -59"
+          },
+          "path_n": {
+            "type": "number",
+            "description": "路径损耗指数，默认 2.2"
+          },
+          "calibration_pairs": {
+            "type": "array",
+            "description": "可选 [{distance_m,rssi}] 锚点观测，≥4 组时拟合 n/tx"
+          }
+        },
+        "required": [
+          "stations"
+        ]
+      }
+    },
+    {
+      "name": "fingerprint_match",
+      "description": "无线信号指纹 kNN 定位：比对观测信号集合与指纹库（每点含 x,y,signals），按共享信号平均绝对误差 + 缺失惩罚选取 top-k 并加权求位置与散布半径；共享信号<2 或误差超阈值返回 matched=false（不猜测）。",
+      "entry": "tools/fingerprint_match.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "observation": {
+            "type": "array",
+            "description": "[{kind,bssid,rssi}] 当前观测信号（kind: wifi|ble|nearlink）"
+          },
+          "fingerprints": {
+            "type": "array",
+            "description": "[{x,y,signals:[{kind,bssid,rssi}]}] 指纹库采样点"
+          },
+          "k": {
+            "type": "integer",
+            "description": "取前 k 个最近指纹，默认 5"
+          },
+          "max_error": {
+            "type": "number",
+            "description": "最大允许误差阈值(dB)，默认 14"
+          }
+        },
+        "required": [
+          "observation",
+          "fingerprints"
+        ]
+      }
+    },
+    {
+      "name": "arpa_cpa",
+      "description": "类 ARPA 运动分析：输入目标位置/速度（vx,vy 米/秒）与多个观察者台站坐标，输出速度(米/秒、千米/时)、航向角(0°=北，y+)、+5/+10/+30s 预测位置，以及每个观察者的相对距离/方位/CPA(最近会遇距离)/TCPA(到达 CPA 时间)/风险等级(high/medium/low/unknown)。",
+      "entry": "tools/arpa_cpa.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "object",
+            "description": "{x,y,vx,vy} 目标位置(米)与速度(m/s)"
+          },
+          "observers": {
+            "type": "array",
+            "description": "[{device,x,y}] 观察者/台站位置(米)"
+          }
+        },
+        "required": [
+          "target",
+          "observers"
+        ]
+      }
+    },
+    {
+      "name": "fusion_tracker",
+      "description": "稳健融合跟踪：多次采样中值（rssi_samples）、RANSAC/Huber 离群台站剔除（≥4 观测）、墙体/障碍衰减迭代补偿（barriers 线段+loss_db）、硬件测距（distance_m 直接参与，支持 RTT/UWB/星闪测距）、带运动/位置先验的网格贝叶斯后验融合（输出后验均值、σ、置信半径、有效粒子数）。纯标准库、统一 JSON 输出。",
+      "entry": "tools/fusion_tracker.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "stations": {
+            "type": "array",
+            "description": "[{x,y,rssi|rssi_samples|distance_m,sigma_m,samples}] 台站观测（至少 2 个）"
+          },
+          "tx_power": {
+            "type": "number",
+            "description": "1 米参考 RSSI (dBm)，默认 -59"
+          },
+          "path_n": {
+            "type": "number",
+            "description": "路径损耗指数，默认 2.2"
+          },
+          "barriers": {
+            "type": "array",
+            "description": "[{x1,y1,x2,y2,loss_db}] 墙体/障碍线段及衰减(dB)"
+          },
+          "priors": {
+            "type": "array",
+            "description": "[{x,y,radius}] 位置/运动先验（连续跟踪）"
+          }
+        },
+        "required": [
+          "stations"
+        ]
+      }
+    }
+  ]
+}

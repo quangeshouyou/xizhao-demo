@@ -1,0 +1,22 @@
+{
+  "case_id": "A2026-004",
+  "category": "procedure",
+  "expect": {
+    "review_rules": [
+      {
+        "rule_id": "PROC_NOPROSEC_NO_BASIS",
+        "severity": "critical"
+      },
+      {
+        "rule_id": "DOC_REQUIRED_MISSING",
+        "severity": "critical"
+      }
+    ],
+    "forbidden_rules": [
+      "PROC_MOVED_NO_OPINION",
+      "PROC_CASE_NO_MISSING"
+    ],
+    "case_score_min": 50,
+    "case_score_max": 95
+  }
+}

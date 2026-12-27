@@ -1,0 +1,21 @@
+# spacetime-reachability-kit 插件元数据（openJiuwen Agentic Hub 插件规范）
+name: "spacetime-reachability-kit"
+version: "1.0.0"
+display_name: "时空可达性核验工具包（时间/位置/速度约束推理）"
+description: "时空轨迹可达性推理引擎：解析事件时间与位置（pos 坐标 / 场景对象 AABB 中心 / 归一化锚点×dims），按步行/慢跑/奔跑/驾车速度阈值判定同一主体相邻事件的可达性（feasible/tight/impossible/unknown），并检测不同主体的同现（同地点+时间接近/区间相交）。纯 Python 标准库、可离线运行；来源为犀照自研时空可达性推理引擎（/spacetime/check）。"
+runtime:
+  type: "agent-plugin"
+metadata:
+  author: "xizhao-team"
+  license: "Apache-2.0"
+  tags:
+    - "spacetime"
+    - "reachability"
+    - "timeline"
+    - "trajectory"
+    - "spatial-reasoning"
+    - "时空推理"
+    - "轨迹核验"
+    - "犀照"
+compatibility:
+  python: ">=3.9"

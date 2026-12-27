@@ -1,0 +1,39 @@
+skills: []
+
+tools:
+  - name: mcp_xizhao-case-api_list_cases
+    required: true
+    purpose: 列出办案系统中的案件，确认目标案件编号（case_no）存在
+  - name: mcp_xizhao-case-api_case_overview
+    required: true
+    purpose: 读取案件总览（案件字段/counts/证据/文书/事件/期限/标注计数等），六方向研判的核心数据来源
+  - name: mcp_xizhao-case-api_usage
+    required: false
+    purpose: 查询案件 AI 用量（空结果也如实记录为数据缺口）
+  - name: mcp_xizhao-case-api_health
+    required: false
+    purpose: 探测犀照后端与 xizhao-case-api MCP 服务是否可用（依赖预检用）
+  - name: mcp_xizhao-case-api_request
+    required: false
+    purpose: 只读通用 REST 兜底（method=GET），用于核对总览之外的只读接口；404/错误如实记录
+  - name: mcp_xizhao-case-api_add_todo
+    required: false
+    purpose: 将优先补正/核查事项写入办案待办（仅用户明确批准后使用，写操作）
+  - name: photo3d-recon-kit_gauss_ply_info
+    required: false
+    purpose: 现场物证方向校验 3DGS PLY 完整性与包围盒（photo3d-recon-kit 插件可用时）
+  - name: photo3d-recon-kit_colmap_stats
+    required: false
+    purpose: 现场物证方向评估照片重建稀疏模型质量（photo3d-recon-kit 插件可用时）
+  - name: surveil-video-analysis-kit_cross_video_collide
+    required: false
+    purpose: 监控影像方向跨视频事件碰撞（surveil-video-analysis-kit 插件可用时）
+  - name: surveil-video-analysis-kit_osd_time_normalize
+    required: false
+    purpose: 时间线/监控方向 OSD 时间归一与异常检测（surveil-video-analysis-kit 插件可用时）
+  - name: case-insight-kit_cross_case_link
+    required: false
+    purpose: 人员关系方向跨案串并候选（case-insight-kit 插件可用时）
+  - name: case-insight-kit_hypothesis_rank
+    required: false
+    purpose: 反侦查/反驳方向假设证据支持度排序（case-insight-kit 插件可用时）

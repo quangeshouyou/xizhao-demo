@@ -1,0 +1,50 @@
+{
+  "name": "case-six-dim-team",
+  "package_type": "agent_group",
+  "version": "1.0.0",
+  "description": "1 名法制科长 Lead + 6 名领域专家（程序/证据/期限/文书/一致性/七何要素）并行审查刑侦卷宗摘要，统一交接 Schema，由 Lead 合并去重、校准置信度并生成审查报告与待办建议；仅作辅助参考，结论须人工复核。",
+  "display_name": {
+    "zh": "刑侦卷宗六维审查专家团",
+    "en": "Case Six-Dimension Review Team"
+  },
+  "display_description": {
+    "zh": "法制科长 Lead + 6 名领域专家并行六维审查刑侦卷宗，合并去重并输出结构化问题清单、审查报告与待办建议。",
+    "en": "A legal-chief lead plus six domain reviewers (procedure, evidence, deadline, documents, consistency, 7W) review criminal case files in parallel and produce a merged, calibrated report."
+  },
+  "category": "compliance-legal",
+  "tags": [
+    {
+      "id": "case-review",
+      "zh": "卷宗审查",
+      "en": "Case Review"
+    },
+    {
+      "id": "legal",
+      "zh": "法制审核",
+      "en": "Legal Review"
+    }
+  ],
+  "instruction": "Leader 明确审查范围与卷宗摘要；六名专家分别只审查本维度并按统一交接 Schema 输出发现（依据/严重度/建议/置信度/页码定位线索）；Leader 合并去重、校准置信度、输出审查报告与待办建议。不得编造卷宗中没有的事实，结论须人工复核。",
+  "agents": [
+    "leader",
+    "procedure-reviewer",
+    "evidence-reviewer",
+    "deadline-reviewer",
+    "document-reviewer",
+    "consistency-reviewer",
+    "seven-w-reviewer"
+  ],
+  "skills": [
+    "dossier-six-dim-review"
+  ],
+  "quick_inputs": [
+    {
+      "zh": "对当前案件卷宗做六维审查并给出问题清单",
+      "en": "Run a six-dimension review on the current case file and list issues."
+    },
+    {
+      "zh": "检查这份卷宗的证据与期限风险",
+      "en": "Check evidence and deadline risks in this case file."
+    }
+  ]
+}

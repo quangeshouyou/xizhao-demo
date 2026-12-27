@@ -1,0 +1,207 @@
+{
+ "tools": [
+  {
+   "type": "function",
+   "function": {
+    "name": "xizhao_list_cases",
+    "description": "列出犀照本机案件（GET /cases），返回案号、标题、类型、状态等。",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "limit": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 200,
+       "default": 20
+      }
+     }
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "xizhao_case_overview",
+    "description": "获取指定案件总览（GET /case/overview）：人员/证据/文书/期限计数与案件摘要。",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "case_id": {
+       "type": "string",
+       "description": "案件编号，如 A2026-00001"
+      }
+     },
+     "required": [
+      "case_id"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "xizhao_agent_chat",
+    "description": "与犀照智能助手对话（POST /agent/chat），可携带 case_id 进入案件上下文；结果仅作办案辅助。",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "message": {
+       "type": "string",
+       "description": "用户/角色指令"
+      },
+      "case_id": {
+       "type": "string",
+       "description": "可选，案件编号"
+      },
+      "session_id": {
+       "type": "string",
+       "description": "可选，会话 ID"
+      }
+     },
+     "required": [
+      "message"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "xizhao_agent_run",
+    "description": "运行指定业务 Agent（POST /agent/run），如 证据审查、期限、文书、组卷等。",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "agent_code": {
+       "type": "string",
+       "description": "Agent 代码（如 evidence / deadline / document / dossier）"
+      },
+      "case_id": {
+       "type": "string",
+       "description": "案件编号"
+      },
+      "input": {
+       "type": "string",
+       "description": "该 Agent 的输入说明"
+      }
+     },
+     "required": [
+      "agent_code",
+      "case_id",
+      "input"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "xizhao_reflect",
+    "description": "对案件执行 AI 深度复核（POST /agent/reflect），生成复核记录与反思记忆。",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "case_id": {
+       "type": "string"
+      },
+      "question": {
+       "type": "string",
+       "description": "复核关注点"
+      },
+      "rounds": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 3,
+       "default": 1
+      }
+     },
+     "required": [
+      "case_id",
+      "question"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "xizhao_add_todo",
+    "description": "为案件新增/更新办案待办（POST /agent/todos），待办会同步到闻简端。",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "case_id": {
+       "type": "string"
+      },
+      "title": {
+       "type": "string"
+      },
+      "priority": {
+       "type": "string",
+       "enum": [
+        "low",
+        "normal",
+        "high"
+       ],
+       "default": "normal"
+      }
+     },
+     "required": [
+      "case_id",
+      "title"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "xizhao_usage",
+    "description": "查询案件 Agent 用量（GET /agent/usage）。",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "case_id": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "case_id"
+     ]
+    }
+   }
+  }
+ ],
+ "roles": [
+  {
+   "name": "procedure-reviewer",
+   "display_name": "程序审查专家",
+   "duty": "审查受立案、强制措施、告知、回避、律师会见等程序节点是否合法完备，标注瑕疵与对应法条。"
+  },
+  {
+   "name": "evidence-reviewer",
+   "display_name": "证据审查专家",
+   "duty": "审查证据来源、提取固定、封存送检、告知与链条完整性，提示非法证据与瑕疵补正方向。"
+  },
+  {
+   "name": "deadline-reviewer",
+   "display_name": "期限审查专家",
+   "duty": "核对传唤/拘留/逮捕/羁押/办案期限等节点是否存在超期风险，给出剩余时间与级别。"
+  },
+  {
+   "name": "document-reviewer",
+   "display_name": "文书审查专家",
+   "duty": "审查法律文书要素完整性、编号连续性、事实一致性与签章送达规范。"
+  },
+  {
+   "name": "consistency-reviewer",
+   "display_name": "一致性审查专家",
+   "duty": "比对人内矛盾、人际矛盾、供证矛盾与时空/轨迹冲突，区分真实冲突与表达差异。"
+  },
+  {
+   "name": "seven-w-reviewer",
+   "display_name": "七何要素审查专家",
+   "duty": "按何时/何地/何人/何事/如何/为何/何果（七何要素）核查案情事实是否齐备、有无缺口。"
+  }
+ ]
+}

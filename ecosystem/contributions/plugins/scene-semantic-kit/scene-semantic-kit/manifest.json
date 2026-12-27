@@ -1,0 +1,63 @@
+{
+  "id": "scene-semantic-kit",
+  "name": "scene-semantic-kit",
+  "version": "1.0.0",
+  "package_type": "plugin",
+  "display_name": "3D 场景语义操控工具包",
+  "description": "把自然语言现场指令解析为结构化 3D 场景动作计划并真实执行与审计：支持高亮、隐藏、只显示、聚焦、透明度、标记物证、取消标记、复位等动作，支持房间/对象/类型/楼层多级目标匹配。",
+  "author": "xizhao-team",
+  "license": "Apache-2.0",
+  "skills": [],
+  "rails": [],
+  "mcps": [],
+  "tools": [
+    {
+      "name": "parse_scene_command",
+      "description": "解析中文现场指令为结构化动作计划：支持“先…再…/然后/并且”多动作拆分，识别动作（高亮/隐藏/显示/只显示/聚焦/标记物证/取消标记/透明度/复位/截图/量测/巡游/书签）、房间/对象/类型/楼层目标与参数；无法确定时给出澄清提示（needs_clarify/missing）。",
+      "entry": "tools/parse_scene_command.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "text": { "type": "string", "description": "用户自然语言指令，如“把厨房的冰箱高亮”“标记玄关为物证”“只显示二楼”" },
+          "vocabulary": { "type": "string", "description": "可选：JSON 文件，自定义 rooms/objects/types 词表，覆盖默认词表" },
+          "output_json": { "type": "string", "description": "可选：将结果 JSON 写入该文件路径" }
+        },
+        "required": ["text"]
+      }
+    },
+    {
+      "name": "apply_scene_actions",
+      "description": "在场景对象 JSON 上真实执行动作计划（或直接执行一条自然语言指令）：高亮/隐藏/显示/只显示/透明度/聚焦/标记物证/取消标记/清除高亮/复位；输出修改后的场景、命中与未命中对象列表、以及带时间戳的前后状态审计记录。",
+      "entry": "tools/apply_scene_actions.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "scene": { "type": "string", "description": "输入场景 JSON 文件（含 rooms/objects/markers/camera/selection）" },
+          "scene_json": { "type": "object", "description": "可选：直接以对象形式提供场景（与 scene 二选一）" },
+          "command": { "type": "string", "description": "可选：自然语言指令文本（与 actions_json 二选一）" },
+          "actions_json": { "type": "string", "description": "可选：parse_scene_command 输出的文件路径或 JSON 字符串" },
+          "evidence_id": { "type": "string", "description": "可选：mark_evidence 时绑定的证据编号" },
+          "label": { "type": "string", "description": "可选：mark_evidence 时的标记名称" },
+          "note": { "type": "string", "description": "可选：mark_evidence 时的备注" },
+          "output": { "type": "string", "description": "可选：将修改后的场景 JSON 写入该文件" },
+          "output_json": { "type": "string", "description": "可选：将完整结果（含审计）写入该文件" }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "summarize_scene",
+      "description": "汇总 3D 场景状态：房间数、对象数、可见/隐藏/高亮/半透明数量、物证标记列表、选中聚焦项与按房间分布，输出 JSON 与中文摘要。",
+      "entry": "tools/summarize_scene.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "scene": { "type": "string", "description": "场景 JSON 文件路径" },
+          "scene_json": { "type": "object", "description": "可选：直接提供场景对象" },
+          "output_json": { "type": "string", "description": "可选：将结果 JSON 写入该文件路径" }
+        },
+        "required": []
+      }
+    }
+  ]
+}

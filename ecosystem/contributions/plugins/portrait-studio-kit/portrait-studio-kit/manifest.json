@@ -1,0 +1,80 @@
+{
+  "id": "portrait-studio-kit",
+  "name": "portrait-studio-kit",
+  "version": "1.0.0",
+  "package_type": "plugin",
+  "display_name": "刑侦模拟画像室工具包（真实3D人像映射·写实提示词·现场实体结构）",
+  "description": "面向刑侦模拟画像与目击证人沟通的结构化工具包：四类目标特征校验与归一、写实图像提示词编译、特征→真实 3D 人像资产映射（MakeHuman CC0）、现场实体结构与方位坐标、保存载荷校验。",
+  "author": "xizhao-team",
+  "license": "Apache-2.0",
+  "skills": [],
+  "rails": [],
+  "mcps": [],
+  "tools": [
+    {
+      "name": "portrait_features",
+      "description": "校验并归一模拟画像四类目标（suspect/vehicle/evidence/scene）特征：支持结构化 JSON 或中文口述文本的确定性关键词抽取（性别/年龄段/肤色/脸型/发型发色/眉毛/眼镜/胡须/服装/车型/车色/物证类别/材质/环境时段天气等），输出规范特征、未知键提示、完整度评分与中文摘要。纯标准库，可离线运行。",
+      "entry": "tools/portrait_features.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "target_type": { "type": "string", "enum": ["suspect", "vehicle", "evidence", "scene"], "default": "suspect", "description": "画像目标类型" },
+          "features": { "type": "object", "description": "可选：已有结构化特征对象" },
+          "text": { "type": "string", "description": "可选：群众/目击者口述描述（当 features 缺省或补充时使用）" }
+        },
+        "required": ["target_type"]
+      }
+    },
+    {
+      "name": "portrait_prompt",
+      "description": "把结构化特征与口述编译为照片级写实图像生成提示词（英文正向提示词 + 负向词），支持嫌疑人/车辆/物证/现场还原；兼容本地 Stable Diffusion 1.5 写实模型（Realistic Vision）与通用文生图服务。",
+      "entry": "tools/portrait_prompt.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "target_type": { "type": "string", "enum": ["suspect", "vehicle", "evidence", "scene"], "default": "suspect" },
+          "features": { "type": "object", "description": "结构化特征对象" },
+          "text": { "type": "string", "description": "可选：口述描述，作为补充细节" }
+        },
+        "required": ["target_type"]
+      }
+    },
+    {
+      "name": "portrait_3d_map",
+      "description": "把结构化特征映射为真实 3D 人像驱动参数：性别/年龄→MakeHuman 人口学形变权重与皮肤贴图，发型/发色→真实发片模型与着色，眉毛/表情→眉眼模型与表情形变目标，服装→真实服装模型与颜色，配饰→程序化几何；输出可直接传给犀照 Three.js 引擎 XzPortrait3D.update 的 JSON。",
+      "entry": "tools/portrait_3d_map.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "features": { "type": "object", "description": "嫌疑人特征对象" },
+          "tune": { "type": "object", "description": "可选：3D 微调 x/y/scale/rotY/rotX/faceW/faceH" }
+        },
+        "required": ["features"]
+      }
+    },
+    {
+      "name": "scene_entities",
+      "description": "校验现场还原结构（环境字段 + 最多 12 个实体：role/kind/name/position/facing/action/clothing/features），并把中文画面方位（左侧前景/画面中央/远景等）映射为归一化 [x,z] 坐标与尺度，输出规范实体列表与警告。",
+      "entry": "tools/scene_entities.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "scene": { "type": "object", "description": "现场结构对象（含 entities 数组与环境字段）" }
+        },
+        "required": ["scene"]
+      }
+    },
+    {
+      "name": "portrait_payload_check",
+      "description": "校验模拟画像保存载荷：target_type/name/features 类型、PNG base64 魔数与最小尺寸、SHA-256 计算与长度校验，返回是否可安全保存入库的检查结果（用于写入案件证据链前的离线预检）。",
+      "entry": "tools/portrait_payload_check.py",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "payload": { "type": "object", "description": "待保存载荷（case_id,target_type,name,features,note,png_b64 等）" }
+        },
+        "required": ["payload"]
+      }
+    }
+  ]
+}

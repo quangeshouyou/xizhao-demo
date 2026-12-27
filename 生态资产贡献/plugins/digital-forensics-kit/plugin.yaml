@@ -1,0 +1,21 @@
+# digital-forensics-kit 插件元数据（openJiuwen Agentic Hub 插件规范）
+# 注意：所有字符串字段均使用引号包裹，避免 YAML 解析歧义（例如含中文、冒号、版本号等）。
+name: "digital-forensics-kit"
+version: "1.0.0"
+display_name: "数字取证基础工具包"
+description: "面向刑侦数字取证的四个基础工具：文件哈希校验（file_hash）、PCAP 流量摘要（pcap_summary）、ZIP/APK 归档清单（archive_inventory）、时间戳互转（timestamp_convert）。纯 Python 标准库实现，可离线运行，统一输出 JSON，便于智能体调用与证据留痕。"
+runtime:
+  type: "agent-plugin"
+metadata:
+  author: "xizhao-team"
+  license: "Apache-2.0"
+  tags:
+    - "digital-forensics"
+    - "file-hash"
+    - "pcap"
+    - "archive-inventory"
+    - "timestamp"
+    - "数字取证"
+    - "犀照"
+compatibility:
+  python: ">=3.9"

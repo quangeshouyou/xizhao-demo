@@ -1,0 +1,11 @@
+{
+  "app": {
+    "bundleName": "com.xizhao.pc",
+    "vendor": "xizhao",
+    "versionCode": 7000002,
+    "versionName": "7.0.2",
+    "icon": "$media:app_icon",
+    "label": "$string:app_name",
+    "description": "$string:app_desc"
+  }
+}

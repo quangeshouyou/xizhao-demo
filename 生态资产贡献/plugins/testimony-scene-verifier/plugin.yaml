@@ -1,0 +1,22 @@
+# testimony-scene-verifier 插件元数据（openJiuwen Agentic Hub 插件规范）
+# 注意：所有字符串字段均使用引号包裹，避免 YAML 解析歧义。
+name: "testimony-scene-verifier"
+version: "1.0.0"
+display_name: "言景核验：证言 × 3D 现场物理一致性引擎"
+description: "把证人陈述解析成空间断言（可见性/位置/距离），用 3D 场景 AABB 几何做视线遮挡、距离与位置推理，并做多份证言互核：中文规则解析、线段—AABB slab 遮挡检测（15 点采样）、距离容差判定、位置外扩判定、多证言可见性/位置冲突互核，输出中文说明、置信度、补证建议与澄清项。纯 Python 标准库实现、可离线运行；来源为犀照自研言景核验引擎。"
+runtime:
+  type: "agent-plugin"
+metadata:
+  author: "xizhao-team"
+  license: "Apache-2.0"
+  tags:
+    - "testimony"
+    - "3d-scene"
+    - "occlusion"
+    - "spatial-reasoning"
+    - "cross-examination"
+    - "言景核验"
+    - "证言核验"
+    - "犀照"
+compatibility:
+  python: ">=3.9"

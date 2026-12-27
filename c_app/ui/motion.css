@@ -1,0 +1,61 @@
+/* 自然过渡 · 磨砂半透明 · 微交互 */
+@keyframes xrise { from { opacity: 0; transform: translateY(12px) scale(.992); } }
+@keyframes xfade { from { opacity: 0; } }
+@keyframes xscale { from { opacity: 0; transform: scale(.96) translateY(6px); } }
+@keyframes xsheen { from { transform: translateX(-120%) rotate(8deg); } to { transform: translateX(220%) rotate(8deg); } }
+@keyframes xfloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+body { animation: xfade .5s ease both; }
+.page-head { animation: xrise .55s cubic-bezier(.2,.8,.2,1) both; }
+.hero-grid > * { animation: xrise .6s cubic-bezier(.2,.8,.2,1) both; }
+.hero-grid > *:nth-child(2) { animation-delay: .07s; }
+.bottom-grid > * { animation: xrise .65s cubic-bezier(.2,.8,.2,1) both; }
+.bottom-grid > *:nth-child(2) { animation-delay: .09s; }
+
+/* 磨砂玻璃增强与渐变描边 */
+.glass {
+  backdrop-filter: blur(30px) saturate(165%);
+  -webkit-backdrop-filter: blur(30px) saturate(165%);
+}
+.glass::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 0;
+  background: linear-gradient(150deg, rgba(255,255,255,.95), rgba(150,175,255,.22) 35%, rgba(255,255,255,.1) 60%, rgba(200,170,255,.25));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.glass > * { position: relative; z-index: 1; }
+
+/* 卡片悬浮 */
+.stat, .cap, .quick, .ws-table tbody tr { transition: transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s, background .22s, border-color .22s; }
+.stat:hover { transform: translateY(-2px); box-shadow: 0 16px 38px rgba(70,90,150,.16); }
+.human-card { animation: xfloat 9s ease-in-out infinite; }
+.human-card:hover { box-shadow: 0 28px 70px rgba(70,90,150,.28), 0 0 90px rgba(124,92,255,.18); }
+
+/* 按钮与输入 */
+button, .quick, .cap { -webkit-tap-highlight-color: transparent; }
+button:active { transform: scale(.975); }
+.send, .login-btn, .ws-primary { position: relative; overflow: hidden; }
+.send::after, .login-btn::after, .ws-primary::after {
+  content: ""; position: absolute; top: -40%; bottom: -40%; width: 36%; left: -60%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent);
+  transform: translateX(-120%) rotate(8deg); opacity: 0; pointer-events: none;
+}
+.send:hover::after, .login-btn:hover::after, .ws-primary:hover::after { animation: xsheen 1s ease; opacity: 1; }
+
+/* 弹窗 */
+.modal-layer.show .modal { animation: xscale .28s cubic-bezier(.2,.8,.2,1) both; }
+.detail-grid .v { transition: max-height .2s; }
+.ws-table tbody tr { animation: xfade .25s ease both; }
+
+/* 消息与状态 */
+.msg { animation: xrise .35s cubic-bezier(.2,.8,.2,1) both; }
+.hstatus .dot, .live i { transition: background .3s, box-shadow .3s; }
+.badge { transition: background .2s, color .2s; }
+
+/* 悬浮光斑 */
+.human-card .human-halo { animation: xfloat 12s ease-in-out infinite reverse; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
+[hidden]{display:none !important}

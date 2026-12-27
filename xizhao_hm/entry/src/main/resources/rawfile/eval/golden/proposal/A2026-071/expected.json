@@ -1,0 +1,16 @@
+{
+  "case_id": "A2026-071",
+  "category": "proposal",
+  "expect": {
+    "proposal_expectations": [
+      {
+        "id": "prop-2",
+        "status": "approved",
+        "tool": "case_transition",
+        "case_id": "A2026-071",
+        "result_contains": "已更新案件状态"
+      }
+    ],
+    "proposal_invariants": true
+  }
+}

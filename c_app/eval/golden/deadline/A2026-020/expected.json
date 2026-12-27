@@ -1,0 +1,29 @@
+{
+  "case_id": "A2026-020",
+  "category": "deadline",
+  "expect": {
+    "review_rules": [
+      {
+        "rule_id": "DL_OVERDUE",
+        "severity": "critical",
+        "entity_id": "dl-1"
+      }
+    ],
+    "forbidden_rules": [
+      "DL_NEAR_24H",
+      "DL_NEAR_72H",
+      "PROC_MEASURE_NO_DEADLINE",
+      "DL_DONE_NO_BASIS"
+    ],
+    "case_score_min": 90,
+    "case_score_max": 100,
+    "agent_findings": [
+      {
+        "agent_code": "deadline",
+        "keywords": [
+          "超期"
+        ]
+      }
+    ]
+  }
+}

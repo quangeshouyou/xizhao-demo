@@ -1,0 +1,4 @@
+本目录真实人像 3D 资产由 MakeHuman 社区 CC0 资产构建：
+- 基础人体网格与性别/年龄/表情形变目标（MakeHuman / MPFB2，CC0）
+- 皮肤、眼睛、眉毛、睫毛、头发、服装、牙齿贴图及代理模型（MakeHuman system assets，CC0，2020-09 明确发布为 CC0）
+构建产物（real_human.glb / scene_person.glb 及各贴图）仅包含上述 CC0 素材的裁剪、缩放与格式转换。

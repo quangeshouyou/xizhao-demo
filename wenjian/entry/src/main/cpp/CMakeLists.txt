@@ -1,0 +1,15 @@
+cmake_minimum_required(VERSION 3.5.0)
+project(mediaextract)
+set(CMAKE_CXX_STANDARD 17)
+add_library(mediaextract SHARED napi_init.cpp media_extract.cpp)
+target_link_libraries(mediaextract PUBLIC libace_napi.z.so libnative_media_avsource.so libnative_media_core.so libnative_media_avdemuxer.so libnative_media_adec.so libnative_media_acodec.so)
+
+# 端侧 SpatialReconKit 3DGS 扫描/重建模块（完全本地，不依赖云服务）
+find_library(napi-lib libace_napi.z.so)
+find_library(spatialrecon-lib libspatial_recon_ndk.z.so)
+find_library(arengine-lib libarengine_ndk.z.so)
+find_library(hilog-lib libhilog_ndk.z.so)
+find_library(native-window-lib libnative_window.so)
+find_library(native-buffer-lib libnative_buffer.so)
+add_library(scan3d SHARED scan3d.cpp)
+target_link_libraries(scan3d PUBLIC ${spatialrecon-lib} ${arengine-lib} ${napi-lib} ${hilog-lib} ${native-window-lib} ${native-buffer-lib})

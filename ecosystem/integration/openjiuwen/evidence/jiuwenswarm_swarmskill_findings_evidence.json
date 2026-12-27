@@ -1,0 +1,117 @@
+{
+  "role": "evidence-reviewer",
+  "dimension": "evidence",
+  "findings": [
+    {
+      "dimension": "evidence",
+      "severity": "high",
+      "item": "证据保管链（提取人/提取方法/存放位置/流转记录）字段接口未返回，无法核实",
+      "basis": "evidences[].{id,code,type,status,description,collected_at} 仅 6 个字段（底稿§3「证据字段级缺口」）；GET /cases/case_demo_1/evidences → 404 接口不存在（底稿§7 缺口#8）",
+      "detail": "4 条证据对象均只返回 id/code/type/status/description/collected_at，未返回提取人、提取方法、存放位置、保管链/流转记录、密封状态说明、数量/重量、鉴定情况、关联人员、关联文书、备注等字段。已尝试的明细接口 GET /cases/case_demo_1/evidences 与 /evidences/ev_demo_1 均返回 HTTP 404「接口不存在」。此为接口字段未返回，不等同于卷宗缺件或未开展取证，具体有无相应记录须以原始卷宗人工核实。",
+      "suggestion": "调阅原始卷宗核对 4 条证据的提取笔录、扣押清单、入库登记与保管链流转记录；如系统确无相应字段，建议在证据台账中补录交接人/时间/存放位置等保管链要素。",
+      "confidence": 0.9
+    },
+    {
+      "dimension": "evidence",
+      "severity": "high",
+      "item": "3 条「三维重建」证据状态均为 DISCOVERED，与 SEALED 的监控视频状态不一致，状态含义与后续处理无法核实",
+      "basis": "evidences[].status：FILE-73db487f / FILE-2f86b7c0 / FILE-30268cad = DISCOVERED；EV-0001 = SEALED；counts.evidence=4（底稿§3）",
+      "detail": "4 条证据中仅 EV-0001（监控视频）为 SEALED（已封存），3 条三维重建均为 DISCOVERED（已发现）。接口未返回状态流转记录、封存决定或状态定义说明，故无法核实 3 条三维重建是否已完成封存/固定，也无法核实 DISCOVERED 与 SEALED 的法定/系统含义。此为状态字段差异的客观提示，不作为缺失或违法认定。",
+      "suggestion": "人工核实 3 条三维重建证据的封存/固定手续及状态定义；如属「仅登记未封存」，建议明确其当前证据地位与后续固定措施。",
+      "confidence": 0.85
+    },
+    {
+      "dimension": "evidence",
+      "severity": "high",
+      "item": "监控视频 EV-0001 的原始载体、提取手续、完整性校验信息接口未返回",
+      "basis": "EV-0001（type=监控视频，status=SEALED，description「东门监控 22:13-22:31 片段」，collected_at 2026-12-08 14:08:45）（底稿§3；case.summary「夜间仓库物资被盗，现场留有足迹与监控片段」）",
+      "detail": "EV-0001 仅返回描述「东门监控 22:13-22:31 片段」与 SEALED 状态，未返回监控视频的提取人、提取时间地点、原始载体（硬盘/U 盘/存储设备）编号、提取方法、完整性校验值（哈希）、是否有剪辑/时间戳说明、是否有调取通知书或封存清单等字段。监控视频的真实性、完整性与来源合法性无法据现有字段核实。",
+      "suggestion": "人工核对监控视频的调取/提取笔录、原始载体扣押清单、完整性校验记录与封存情况；确认 22:13-22:31 片段与案发时段的对应关系。",
+      "confidence": 0.85
+    },
+    {
+      "dimension": "evidence",
+      "severity": "medium",
+      "item": "3 条三维重建证据材料为同场景重复扫描/重复入库，去重与同一性标识接口未返回",
+      "basis": "FILE-30268cad（12:48:36）、FILE-2f86b7c0（13:05:07）、FILE-73db487f（13:45:57）type 均为「三维重建」，description 均为现场 3DGS 点云模型；events seq 31/33/35/39「3DGS模型入库」、seq 32/38 对应 FILE-2f86b7c0 / FILE-73db487f，seq 37/36/34「现场标注」（底稿§3、§5）",
+      "detail": "3 条证据均为现场 3DGS 点云/三维模型，collected_at 分别为 12:48:36、13:05:07、13:45:57（同日均在 2026-12-12 午后约 1 小时内），描述高度相似（「现场三维3DGS点云模型」「现场三维重建点云模型」「现场3DGS三维点云模型」）。接口未返回文件哈希、模型版本号、扫描设备、扫描点位或关联的现场勘验笔录编号，无法核实三者是同一模型的不同版本/重复上传，还是三个独立扫描对象，也无法核实其与现场及卷内其他证据的对应关系。",
+      "suggestion": "人工核实 3 条三维重建的扫描对象、生成时间与文件标识，确认是否为同一模型的多版本或重复入库并做去重说明，避免同一份材料重复计入证据数量。",
+      "confidence": 0.75
+    },
+    {
+      "dimension": "evidence",
+      "severity": "medium",
+      "item": "三维重建类数字资产的制作人、制作方法、原始数据来源与监管链接口未返回",
+      "basis": "evidences 中 3 条三维重建 description「本地扫描生成的3DGS点云/三维模型文件」「现场扫描生成的三维模型/3DGS点云文件」（底稿§3）；events seq 34/36/37「现场标注」（actor=闻简）",
+      "detail": "descriptions 称三维模型为「本地扫描生成」「现场扫描生成」，但接口未返回扫描设备、扫描人员、扫描时间地点、原始点云数据来源、模型制作/处理过程、是否经专业人员校验、对应的现场勘验笔录或勘验图编号。此类数字资产的生成过程与可复现性无法据现有字段核实；同时接口未返回现场勘验笔录明细，无法与其比对。",
+      "suggestion": "人工调取三维重建的生成日志、原始扫描数据、制作人及制作方法说明，核对其与现场勘验笔录/现场图的对应关系；必要时请有专门知识的人出具说明。",
+      "confidence": 0.8
+    },
+    {
+      "dimension": "evidence",
+      "severity": "medium",
+      "item": "证据间相互印证缺少可直接比对的结构化字段，未见证据关联标识",
+      "basis": "evidences 对象无关联字段；events 仅含 seq/actor/kind/detail/at，无 evidence_id/document_id（底稿§5 时间线备注、§7 缺口#7）；case.summary「现场留有足迹与监控片段」（底稿§1）",
+      "detail": "4 条证据之间未返回任何关联标识（如关联现场勘验编号、关联人员、关联文书），events 也未返回与 evidence_id 的关联字段，无法据现有字段进行证据间的结构化相互印证。且 case.summary 提及「足迹」，但 4 条证据明细中未见足迹类证据条目——因接口未返回证据提取笔录与现场勘验材料，无法核实足迹是否已提取、入卷或缺失，此处仅作客观记录，不作缺失认定。",
+      "suggestion": "人工核对卷内证据清单与现场勘验笔录，确认「足迹」是否已作为证据入卷并与监控片段、三维重建相互印证；补全证据与文书、人员的关联关系。",
+      "confidence": 0.7
+    },
+    {
+      "dimension": "evidence",
+      "severity": "medium",
+      "item": "非法证据排除线索无法据现有字段评估，讯问/询问/辨认等取证合法性材料接口未返回",
+      "basis": "persons.count=0 且 persons 明细未返回（底稿§6.2）；documents 仅 counts=3、明细未返回（底稿§4）；GET /cases/case_demo_1/persons、/documents → 404（底稿§7 缺口#1、#4）",
+      "detail": "非法证据排除需核查讯问/询问笔录、辨认笔录、搜查扣押手续、取证人员与时间地点等，但 persons 明细未返回（计数 0 且无 persons 数组）、documents 明细未返回（仅计数 3）、annotations 明细未返回（仅计数 15），相关取证合法性材料接口未返回，无法核实。现有 4 条证据字段中未见明确指向「非法取得」的线索字段（如取证程序瑕疵标记），但也无法据此排除线索，仅作无法核实处理。",
+      "suggestion": "人工调取讯问/询问笔录、搜查扣押笔录及同步录音录像等，逐项核查取证主体、时间地点、程序与权利保障；如发现瑕疵，另行评估其可采性。",
+      "confidence": 0.75
+    },
+    {
+      "dimension": "evidence",
+      "severity": "medium",
+      "item": "证据数量与证明标准层面：4 条证据中 3 条为同一类数字重建材料，证明力与证明标准的支撑情况接口未返回分析字段",
+      "basis": "counts.evidence=4 与 evidences 数组 4 条一致（底稿§2 计数对照）；4 条构成：监控视频 1 条（EV-0001）+ 三维重建 3 条（底稿§3）；annotation_count=15、documents=3、deadlines=1 明细未返回（底稿§2）",
+      "detail": "从可得的 6 字段看，4 条证据中仅 1 条为直接指向案发过程的监控视频，其余 3 条为现场三维重建类辅助材料（description 自称「可作为现场勘查的辅助证据材料」「可用于现场空间展示与分析」）。接口未返回鉴定意见、书证、物证、证人证言、被害人陈述等其他证据种类明细，也未见指向「数额/价值认定」「嫌疑人同一性认定」的证据字段，无法据现有字段评价证据体系对证明标准的支撑程度。本项仅提示证据结构特征，不作罪与非罪或证明充分的结论。",
+      "suggestion": "人工结合全卷证据种类与数量，核查是否形成完整证据链（如涉案物品价值、嫌疑人与现场的关联等）；对单一监控证据的证明力，建议补强其他种类的印证性证据。",
+      "confidence": 0.65
+    },
+    {
+      "dimension": "evidence",
+      "severity": "low",
+      "item": "证据采集时间与关键时间节点的对应关系无法核实（案发时间 occurred_at 为空）",
+      "basis": "case.occurred_at = \"\"（空字符串）（底稿§1）；evidences[].collected_at：EV-0001=2026-12-08 14:08:45，三维重建=2026-12-12 12:48:36/13:05:07/13:45:57（底稿§3）",
+      "detail": "EV-0001 的 collected_at 为 2026-12-08 14:08:45，与 case.created_at（2026-12-08 14:08:45）完全相同；3 条三维重建的 collected_at 为 2026-12-12 午后，晚于案件创建时间 4 天。因接口未返回案发时间 occurred_at（返回空字符串），无法核实证据采集时间与案发时间的对应关系；EV-0001 采集时间恰好等于案件创建时间，是否存在系统默认值/导入时间而非实际提取时间，接口未返回字段无法核实。（时间本身的跨维度一致性问题不属本维度范围，仅记录与证据采集相关的提示。）",
+      "suggestion": "人工核实 EV-0001 的实际提取时间及 3 条三维重建的扫描时间，确认 collected_at 是否代表真实采集时间；并核实案发时间字段为空的原因。",
+      "confidence": 0.6
+    },
+    {
+      "dimension": "evidence",
+      "severity": "low",
+      "item": "证据编号规则不统一：3 条为 FILE- 前缀、1 条为 EV- 前缀",
+      "basis": "evidences[].code：FILE-73db487f、FILE-2f86b7c0、FILE-30268cad、EV-0001（底稿§3）；EV-0001 的 id 为 ev_demo_1",
+      "detail": "4 条证据编码中 3 条为「FILE-…」前缀，1 条为「EV-0001」前缀（id 为 ev_demo_1，呈示例/初始数据命名特征）。接口未返回编码规则说明，无法核实编号体系是否统一、可追溯及是否与扣押/入库登记对应。",
+      "suggestion": "人工核对证据编号是否与卷内证据目录、扣押清单一致；如同一案件存在多套编码体系，建议统一并在台账中注明对应关系。",
+      "confidence": 0.55
+    },
+    {
+      "dimension": "evidence",
+      "severity": "low",
+      "item": "「存在缺件」的组卷事件与证据明细的对应关系接口未返回（仅记录，不作缺件认定）",
+      "basis": "events seq 133：actor=admin、kind=组卷、detail「存在缺件」、at 2026-12-20 17:43:23（底稿§5）；counts.documents=3、deadlines=1、annotation_count=15 明细未返回（底稿§2）",
+      "detail": "系统内有一条「存在缺件」的组卷事件，但该事件未返回关联的缺件清单/具体缺件项字段，接口也未返回 documents、deadlines、annotations 明细，无法核实「缺件」指向哪一类材料、是否与证据相关。此处仅客观记录该事件的存在，不据此认定证据缺失或卷宗缺件。",
+      "suggestion": "人工调阅组卷记录与缺件清单，确认缺件具体项是否涉及证据材料（如鉴定意见、辨认笔录等），并结合证据目录逐项核对补齐。",
+      "confidence": 0.6
+    },
+    {
+      "dimension": "evidence",
+      "severity": "low",
+      "item": "证据字段明细仅覆盖 6 个字段，其余证据要素「接口未返回明细，无法核实」",
+      "basis": "case_overview 响应顶层键（ok, case, counts, events, evidences, case_no, title, status, case_id, created_at, evidence_count, person_count, annotation_count）无证据扩展字段（底稿附：顶层键、§3）",
+      "detail": "本次只读调用可得证据对象仅 6 字段；证据的鉴定（鉴定机构/鉴定人/鉴定文号）、数量/重量、关联人员、关联文书、备注等常见要素均未返回。已如实记为「接口未返回明细，无法核实」，未做任何推测填补，也不代表原卷宗不存在相应材料。",
+      "suggestion": "以原始纸质/电子卷宗为准补充核对上述要素；如需系统留档，建议在证据台账补充鉴定、数量、关联人员与关联文书字段。",
+      "confidence": 0.8
+    }
+  ],
+  "coverage_note": "覆盖范围：本维度仅就 case_overview 返回的 4 条证据明细（id/code/type/status/description/collected_at）、counts 与顶层计数、events 中与证据采集相关的 10 条事件记录进行审查；已独立复核 case_overview(case_id=A2026-00001) 与底稿§3 原样一致。区分「证据字段明细可得」（4 条证据的 6 个字段、counts.evidence=4 与数组条数一致）与「仅返回计数/接口未返回」（documents=3、deadlines=1、annotation_count=15 及 evidence 的保管链/提取人/提取方法/存放位置/鉴定/关联人员/关联文书字段均接口未返回明细，无法核实）。不把数据缺失解读为卷宗缺件或没有取证；不输出有罪/无罪结论，不编造鉴定文号；程序合规、期限文书、一致性、七何要素维度不在本报告范围。",
+  "confidence": 0.72,
+  "human_review_required": true
+}

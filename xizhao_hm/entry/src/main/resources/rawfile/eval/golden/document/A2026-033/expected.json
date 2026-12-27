@@ -1,0 +1,21 @@
+{
+  "case_id": "A2026-033",
+  "category": "document",
+  "expect": {
+    "review_rules": [
+      {
+        "rule_id": "DOC_UNSIGNED_DELIVERED",
+        "severity": "warning",
+        "entity_id": "doc-1"
+      }
+    ],
+    "forbidden_rules": [
+      "DOC_CONTENT_EMPTY",
+      "DOC_TITLE_TYPE_MISMATCH",
+      "PROC_DOC_STATUS_INVALID",
+      "DOC_REQUIRED_MISSING"
+    ],
+    "case_score_min": 85,
+    "case_score_max": 95
+  }
+}

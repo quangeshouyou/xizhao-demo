@@ -1,0 +1,42 @@
+# 数据与密钥（绝不入库）
+data/
+*.db
+*.db-wal
+*.db-shm
+*.p12
+*.p7b
+*.cer
+*.csr
+*.key
+local.properties
+.env
+secrets.local.*
+
+# 构建产物
+*.obj
+*.o
+*.lib
+*.exp
+*.res
+*.exe
+*.dll
+*.hap
+*.app
+.hvigor/
+build/
+oh_modules/
+node_modules/
+__pycache__/
+*.pyc
+*.class
+
+# 日志与临时
+*.log
+tmp/
+tmp_build/
+*.tmp
+.DS_Store
+Thumbs.db
+
+# 视频成片/分镜/字幕等大体积材料不进源码仓库（见竞赛提交包 demo/ 与交付包 视频/）
+/video/

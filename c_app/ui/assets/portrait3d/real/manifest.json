@@ -1,0 +1,182 @@
+{
+ "hair": {
+  "afro01": {
+   "tex": "hair_afro01.png",
+   "size": 1123273
+  },
+  "bob01": {
+   "tex": "hair_bob01.png",
+   "size": 539353
+  },
+  "bob02": {
+   "tex": "hair_bob02.png",
+   "size": 370612
+  },
+  "braid01": {
+   "tex": "hair_braid01.png",
+   "size": 416452
+  },
+  "long01": {
+   "tex": "hair_long01.png",
+   "size": 384920
+  },
+  "ponytail01": {
+   "tex": "hair_ponytail01.png",
+   "size": 641370
+  },
+  "short01": {
+   "tex": "hair_short01.png",
+   "size": 791691
+  },
+  "short02": {
+   "tex": "hair_short02.png",
+   "size": 697868
+  },
+  "short03": {
+   "tex": "hair_short03.png",
+   "size": 404436
+  },
+  "short04": {
+   "tex": "hair_short04.png",
+   "size": 701183
+  }
+ },
+ "cloth": {
+  "male_casualsuit01": {
+   "tex": "cloth_male_casualsuit01.jpg",
+   "normal": "cloth_male_casualsuit01_n.jpg"
+  },
+  "male_casualsuit02": {
+   "tex": "cloth_male_casualsuit02.jpg",
+   "normal": "cloth_male_casualsuit02_n.jpg"
+  },
+  "male_casualsuit03": {
+   "tex": "cloth_male_casualsuit03.jpg",
+   "normal": "cloth_male_casualsuit03_n.jpg"
+  },
+  "male_casualsuit04": {
+   "tex": "cloth_male_casualsuit04.jpg",
+   "normal": "cloth_male_casualsuit04_n.jpg"
+  },
+  "male_casualsuit05": {
+   "tex": "cloth_male_casualsuit05.jpg",
+   "normal": "cloth_male_casualsuit05_n.jpg"
+  },
+  "male_casualsuit06": {
+   "tex": "cloth_male_casualsuit06.jpg",
+   "normal": "cloth_male_casualsuit06_n.jpg"
+  },
+  "male_elegantsuit01": {
+   "tex": "cloth_male_elegantsuit01.jpg",
+   "normal": null
+  },
+  "male_worksuit01": {
+   "tex": "cloth_male_worksuit01.jpg",
+   "normal": "cloth_male_worksuit01_n.jpg"
+  },
+  "female_casualsuit01": {
+   "tex": "cloth_female_casualsuit01.jpg",
+   "normal": "cloth_female_casualsuit01_n.jpg"
+  },
+  "female_casualsuit02": {
+   "tex": "cloth_female_casualsuit02.jpg",
+   "normal": "cloth_female_casualsuit02_n.jpg"
+  },
+  "female_elegantsuit01": {
+   "tex": "cloth_female_elegantsuit01.jpg",
+   "normal": "cloth_female_elegantsuit01_n.jpg"
+  },
+  "female_sportsuit01": {
+   "tex": "cloth_female_sportsuit01.jpg",
+   "normal": "cloth_female_sportsuit01_n.jpg"
+  }
+ },
+ "brow": {
+  "eyebrow001": "brow_eyebrow001.png",
+  "eyebrow002": "brow_eyebrow002.png",
+  "eyebrow003": "brow_eyebrow003.png",
+  "eyebrow004": "brow_eyebrow004.png",
+  "eyebrow005": "brow_eyebrow005.png",
+  "eyebrow006": "brow_eyebrow006.png",
+  "eyebrow007": "brow_eyebrow007.png",
+  "eyebrow008": "brow_eyebrow008.png",
+  "eyebrow009": "brow_eyebrow009.png",
+  "eyebrow010": "brow_eyebrow010.png",
+  "eyebrow011": "brow_eyebrow011.png",
+  "eyebrow012": "brow_eyebrow012.png"
+ },
+ "lash": {
+  "eyelashes01": "lash_eyelashes01.png",
+  "eyelashes02": "lash_eyelashes02.png",
+  "eyelashes03": "lash_eyelashes03.png",
+  "eyelashes04": "lash_eyelashes04.png"
+ },
+ "skin": {
+  "y_male": {
+   "color": "skin_y_male.jpg",
+   "normal": "skin_y_male_n.jpg"
+  },
+  "m_male": {
+   "color": "skin_m_male.jpg",
+   "normal": "skin_m_male_n.jpg"
+  },
+  "o_male": {
+   "color": "skin_o_male.jpg",
+   "normal": "skin_o_male_n.jpg"
+  },
+  "y_female": {
+   "color": "skin_y_female.jpg",
+   "normal": "skin_y_female_n.jpg"
+  },
+  "m_female": {
+   "color": "skin_m_female.jpg",
+   "normal": "skin_m_female_n.jpg"
+  },
+  "o_female": {
+   "color": "skin_o_female.jpg",
+   "normal": "skin_o_female_n.jpg"
+  }
+ },
+ "eye": {
+  "brown": "eye_brown.jpg",
+  "blue": "eye_blue.jpg",
+  "grey": "eye_grey.jpg",
+  "green": "eye_green.jpg",
+  "dark": "eye_dark.jpg"
+ },
+ "teeth": "teeth.jpg",
+ "targets": [
+  "male_young",
+  "male_old",
+  "female_young",
+  "female_old",
+  "smile",
+  "angry",
+  "shock",
+  "sad",
+  "gloomy",
+  "smug",
+  "nervous",
+  "alert",
+  "pain"
+ ],
+ "demo": [
+  "male_young",
+  "male_old",
+  "female_young",
+  "female_old"
+ ],
+ "expr": [
+  "smile",
+  "angry",
+  "shock",
+  "sad",
+  "gloomy",
+  "smug",
+  "nervous",
+  "alert",
+  "pain"
+ ],
+ "scale": 0.5,
+ "cut_y": 5.2
+}

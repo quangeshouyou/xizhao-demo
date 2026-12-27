@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>闻简 · 真实人像 3D</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #262b35; }
+  #pt3dHost { width: 100vw; height: 100vh; overflow: hidden; }
+  #pt3dHost canvas { display: block; touch-action: none; }
+  #pt3dTip {
+    position: fixed; left: 8px; bottom: 6px; font: 10px/1.4 "Microsoft YaHei", sans-serif;
+    color: rgba(235, 240, 250, .72); background: rgba(15, 20, 28, .42); padding: 2px 8px;
+    border-radius: 8px; pointer-events: none; z-index: 5;
+  }
+  #pt3dLoading {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: #cfd8e8; font: 12px "Microsoft YaHei", sans-serif; background: #262b35; z-index: 3;
+  }
+</style>
+</head>
+<body>
+<div id="pt3dHost"></div>
+<div id="pt3dTip">拖动旋转 · 3D 真实扫描人像（MakeHuman）</div>
+<div id="pt3dLoading">正在加载真实 3D 人像模型…</div>
+<script src="vendor/three/three.min.js"></script>
+<script src="vendor/three/GLTFLoader.js"></script>
+<script src="innov_portrait3d.js"></script>
+<script>
+(function () {
+  var host = document.getElementById('pt3dHost');
+  var loading = document.getElementById('pt3dLoading');
+  var lastPayload = { features: {}, opts: { type: 'suspect', scene: null, tune: { x: 0, y: 0, scale: 1, rotY: 0, rotX: 0, faceW: 1, faceH: 1 } } };
+  window.__pt3dReady = false;
+
+  function fit() {
+    try {
+      var w = Math.max(180, Math.round(host.clientWidth || window.innerWidth || 360));
+      var h = Math.max(180, Math.round(host.clientHeight || window.innerHeight || 330));
+      if (window.XzPortrait3D && window.XzPortrait3D.setSize) window.XzPortrait3D.setSize(w, h);
+    } catch (e) {}
+  }
+
+  function applyPayload(p) {
+    if (!window.XzPortrait3D) return 'no3d';
+    try {
+      var st = window.XzPortrait3D._st;
+      if (!st || !st.renderer) return 'norenderer';
+      lastPayload = p || lastPayload;
+      var f = lastPayload.features || {};
+      var o = lastPayload.opts || {};
+      var opts = {
+        type: o.type || 'suspect',
+        scene: (o.scene && typeof o.scene === 'object') ? o.scene : null,
+        tune: o.tune || { x: 0, y: 0, scale: 1, rotY: 0, rotX: 0, faceW: 1, faceH: 1 }
+      };
+      window.XzPortrait3D.update(f, opts);
+      return 'ok';
+    } catch (e) { return 'err:' + (e && e.message ? e.message : e); }
+  }
+
+  /* 供 ArkTS 通过 runJavaScript 调用：window.__apply(JSON字符串) */
+  window.__apply = function (payloadJson) {
+    try {
+      var p = typeof payloadJson === 'string' ? JSON.parse(payloadJson) : payloadJson;
+      return applyPayload(p);
+    } catch (e) { return 'parseerr'; }
+  };
+  window.__resize = fit;
+  window.__state = function () {
+    var st = window.XzPortrait3D && window.XzPortrait3D._st;
+    return JSON.stringify({ loaded: !!(st && st.loaded), real: !!(st && st.real), mode: st ? st.mode : '', err: (st && st.err) || '' });
+  };
+
+  try {
+    window.XzPortrait3D.create(host);
+    fit();
+  } catch (e) {
+    loading.textContent = '3D 初始化失败：' + (e && e.message ? e.message : e);
+    return;
+  }
+  window.addEventListener('resize', fit);
+  var tries = 0;
+  var timer = setInterval(function () {
+    tries++;
+    var st = window.XzPortrait3D && window.XzPortrait3D._st;
+    if (st && st.loaded) {
+      clearInterval(timer);
+      loading.style.display = 'none';
+      window.__pt3dReady = true;
+      fit();
+      applyPayload(lastPayload);
+    } else if (tries > 120) {
+      clearInterval(timer);
+      loading.textContent = st && st.err ? ('3D 加载失败：' + st.err) : '3D 加载超时（仍可继续使用拍照/口述生成）';
+    }
+  }, 250);
+})();
+</script>
+</body>
+</html>

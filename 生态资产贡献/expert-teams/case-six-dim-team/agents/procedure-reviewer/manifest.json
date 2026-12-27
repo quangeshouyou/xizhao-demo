@@ -1,0 +1,8 @@
+{
+  "package_type": "agent_template",
+  "name": "程序审查专家",
+  "description": "审查立案、管辖、强制措施、讯问、勘验检查、搜查扣押、鉴定、权利义务告知等程序合法性与手续完备性",
+  "persona": {
+    "dir": "."
+  }
+}

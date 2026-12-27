@@ -1,0 +1,10 @@
+{
+  "id": "apk",
+  "name": "APK 安装包解析器",
+  "version": "1.0.0",
+  "accepts_extensions": [".apk"],
+  "accepts_magic": ["504b0304"],
+  "capabilities": ["apk-manifest", "permissions", "dex-strings", "file-inventory"],
+  "script": "apk_parser.py",
+  "limits": {"timeout_sec": 60, "max_output_bytes": 52428800, "max_entities": 100000}
+}

@@ -1,0 +1,55 @@
+{
+  "schema": "xizhao-fixture-1",
+  "case_id": "A2026-071",
+  "category": "proposal",
+  "tables": {
+    "cases": [
+      {
+        "id": "A2026-071",
+        "case_no": "A2026-071",
+        "type": "盗窃",
+        "title": "张三盗窃案",
+        "status": "INVESTIGATING",
+        "severity": "NORMAL",
+        "org_id": "org-1",
+        "owner": "张警官",
+        "summary": "2026年1月5日上午，A市B区幸福路12号超市内发生一起盗窃案，犯罪嫌疑人张三因图财，采用撬锁方式进入店内，窃取现金人民币5000元后逃离现场。",
+        "occurred_at": "2026-01-05 08:30:00",
+        "created_at": "2026-01-05 09:00:00"
+      }
+    ],
+    "persons": [],
+    "case_persons": [],
+    "evidence": [],
+    "documents": [],
+    "deadlines": [],
+    "measures": [],
+    "properties": [],
+    "meetings": [],
+    "utterances": [],
+    "minutes": [],
+    "scene_annotations": [],
+    "scene_models": [],
+    "ingested_files": [],
+    "case_events": [],
+    "agent_suggestions": [],
+    "agent_proposals": [
+      {
+        "id": "prop-2",
+        "case_id": "A2026-071",
+        "tool": "case_transition",
+        "args": "{\"id\":\"A2026-071\",\"to\":\"TRANSFERRED\"}",
+        "status": "approved",
+        "created_at": "2026-01-06 09:00:00",
+        "decided_at": "2026-01-06 09:05:00",
+        "result": "已更新案件状态"
+      }
+    ],
+    "kg_facts": []
+  },
+  "inputs": {
+    "agent_codes": [],
+    "qc_rules": false,
+    "meeting_id": null
+  }
+}

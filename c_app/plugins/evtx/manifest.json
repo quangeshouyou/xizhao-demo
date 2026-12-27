@@ -1,0 +1,10 @@
+{
+  "id": "evtx",
+  "name": "Windows EVTX 日志解析器",
+  "version": "1.0.0",
+  "accepts_extensions": [".evtx"],
+  "accepts_magic": ["456c6646696c6500"],
+  "capabilities": ["evtx-chunks", "event-records", "heuristic-event-fields"],
+  "script": "evtx_parser.py",
+  "limits": {"timeout_sec": 60, "max_output_bytes": 52428800, "max_entities": 100000}
+}

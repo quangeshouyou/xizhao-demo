@@ -1,0 +1,99 @@
+{
+  "role": "procedure-reviewer",
+  "dimension": "procedure",
+  "findings": [
+    {
+      "dimension": "procedure",
+      "severity": "high",
+      "item": "案件状态为 TRANSFERRED（已移送），但程序性文书仅有计数无明细，无法核实移送手续、移送决定书及移送/接收签收记录",
+      "basis": "case.status=TRANSFERRED（case_overview 顶层 status 同值）；counts.documents=3（明细接口未返回；GET /cases/case_demo_1/documents → HTTP 404「接口不存在」）",
+      "detail": "底稿显示案件状态原样值为 TRANSFERRED（已移送语义为原样值所指向，未做翻译），但 overview 响应无 documents 数组，documents 明细接口 404。移送所涉的程序性文书（移送决定/通知书/清单/接收回执等）种类、文号、日期、制作人、签收人等字段均为「接口未返回明细，无法核实（需人工到原系统调取）」。本案不能据此认定移送手续缺失，只能判定为程序性文书可得性不足、状态流转缺乏可核对的文书支撑。相关规范依据（移送手续的文书要求）待核。",
+      "suggestion": "到原系统调取 documents 明细（3 份文书的名称/文号/种类/日期/签名），逐份核对与 TRANSFERRED 状态是否对应，确认移送手续齐备；核对移送与接收的签收记录。",
+      "confidence": 0.7
+    },
+    {
+      "dimension": "procedure",
+      "severity": "high",
+      "item": "事件 seq=133 的组卷事件记录「存在缺件」——组卷缺件为程序环节记录项，但缺件清单及缺件是否补正无法核实",
+      "basis": "events seq=133：actor=admin，kind=组卷，detail=存在缺件，at=2026-12-20 17:43:23；counts.documents=3（无明细）；counts.deadlines=1（无明细）",
+      "detail": "案件事件中有一条由 admin 于 2026-12-20 17:43:23 记录的「组卷 / 存在缺件」事件，属本次接口返回的唯一明确指向程序手续完备性的记录。该事件仅给出「存在缺件」四字，缺件具体项、涉及哪类文书/材料、是否已补正、补正时间与补正人，均「接口未返回明细，无法核实（需人工到原系统调取）」。本条仅客观指出组卷环节存在缺件提示，不推断缺件内容与法律后果。",
+      "suggestion": "调取 seq=133 对应组卷记录的缺件清单，逐项确认：缺件属何种程序性文书/材料、是否已在移送前补正、补正有无记录；如未补正，评估对 TRANSFERRED 状态程序完整性的影响。",
+      "confidence": 0.75
+    },
+    {
+      "dimension": "procedure",
+      "severity": "high",
+      "item": "立案、管辖及受案程序在可得数据中无明细可核（仅见 created_at 与案件编号，无立案决定书/受案登记等文书字段）",
+      "basis": "case.created_at=2026-12-08 14:08:45；case.case_no=A2026-00001；case.owner=admin；documents 明细接口未返回（仅 counts.documents=3）",
+      "detail": "程序审查应核对立案依据、受案登记、管辖（案发地威海与办案单位管辖关系）等环节。底稿中可得的仅为案件创建时间、编号、承办人（owner=admin）与案件摘要，立案决定书、受案登记表、管辖依据、指定管辖文书等明细均「接口未返回明细，无法核实（需人工到原系统调取）」。不据此得出「未立案」或「管辖违法」的任何结论。",
+      "suggestion": "调取立案/受案类文书与管辖依据，核对立案时间、立案决定人、管辖机关与案件信息是否一致；若卷内无对应文书，由办案人说明。",
+      "confidence": 0.65
+    },
+    {
+      "dimension": "procedure",
+      "severity": "medium",
+      "item": "强制措施、讯问、告知与签收环节在可得数据中无任何明细可核（persons=0 且 persons 明细接口未返回）",
+      "basis": "counts.persons=0；person_count=0；GET /cases/case_demo_1/persons → HTTP 404「接口不存在」；events 10 条中无讯问/传唤/拘留/告知类事件",
+      "detail": "强制措施（传唤、拘传、拘留、逮捕、取保候审、监视居住等）的审批文书、权利义务告知书、签收记录、讯问笔录等，本次接口均未返回任何明细；persons 计数为 0 且明细接口 404。注意：persons=0 是接口返回的计数值，不能等同于「无嫌疑人/无涉案人员」。因此上述环节统一记为「接口未返回明细，无法核实（需人工到原系统调取）」，不判定是否存在程序违法，也不推断是否采取了强制措施。",
+      "suggestion": "到原系统调取涉案人员与强制措施/讯问/告知类文书明细；若本案确未采取强制措施，请取得办案人书面说明并附卷。",
+      "confidence": 0.7
+    },
+    {
+      "dimension": "procedure",
+      "severity": "medium",
+      "item": "现场勘验检查、搜查扣押、鉴定等取证程序的审批手续与笔录明细无法核实（证据仅有 6 个字段、无程序性字段）",
+      "basis": "evidences 4 条（FILE-73db487f 三维重建/DISCOVERED；FILE-2f86b7c0 三维重建/DISCOVERED；FILE-30268cad 三维重建/DISCOVERED；EV-0001 监控视频/SEALED）；evidence 对象仅含 id/code/type/status/description/collected_at；GET /cases/case_demo_1/evidences/ev_demo_1 → HTTP 404",
+      "detail": "本案 4 条证据中 3 条为「三维重建」类、1 条为「监控视频」类（EV-0001，SEALED，collected_at 2026-12-08 14:08:45）。与取证程序相关的勘验检查笔录、搜查证、扣押决定书与清单、提取人/提取方法、鉴定委托与鉴定意见、见证人等字段，接口均未返回（仅 6 字段）。取证程序是否经过审批、有无笔录与见证，均「接口未返回明细，无法核实（需人工到原系统调取）」。不审查证据证明力（属证据维度）。",
+      "suggestion": "调取现场勘验检查笔录、搜查/扣押文书与清单、三维重建数据的技术来源说明与制作/提取记录；核对对应的审批签字与见证。",
+      "confidence": 0.7
+    },
+    {
+      "dimension": "procedure",
+      "severity": "medium",
+      "item": "程序期限监督记录仅 1 条计数、无明细，期限审批与延长（对程序流转节点的约束）无法核实",
+      "basis": "counts.deadlines=1；GET /cases/case_demo_1/deadlines → HTTP 404「接口不存在」；events 无期限相关事件",
+      "detail": "作为程序合规的一部分，办案期限节点（如强制措施期限、侦查羁押期限、移送审查起诉期限等）的审批与延长记录，本次仅返回计数 1、明细接口 404。期限类型、起止日、是否超期、延长审批人等字段「接口未返回明细，无法核实（需人工到原系统调取）」。期限是否超期的实体判断属期限与文书维度，此处仅提示程序性期限记录不可得。",
+      "suggestion": "调取 deadlines 明细（1 条），核对期限类型与起止时间、是否存在延长审批手续，并将期限节点与程序流转时间对照。",
+      "confidence": 0.6
+    },
+    {
+      "dimension": "procedure",
+      "severity": "medium",
+      "item": "事件时间线记录的序号与时间顺序异常：seq 133 排在首位、seq 1–30 与 40–132 未返回，程序流转的先后链条不完整",
+      "basis": "events 数组按接口返回顺序：seq 133（2026-12-20 17:43:23）→ seq 39→31（2026-12-12 12:48:36 至 13:45:57）；seq 仅见 31–39 与 133；GET /cases/case_demo_1/events、/timeline、/logs 均 HTTP 404",
+      "detail": "接口返回的 events 共 10 条，返回顺序非按 at 排序（seq 133 在最前），且 seq 不连续（缺 seq 1–30、40–132）。event 对象仅含 seq/actor/kind/detail/at，无关联对象（evidence_id/document_id）字段。程序流转的关键节点（立案、取证、移送等）对应事件均未在本次返回中体现，事件链条的先后关系无法完整核实。此为数据可得性问题，不推断程序倒置。",
+      "suggestion": "调取完整 event 流水（含 seq 1–30、40–132）及 /timeline、/logs；核对各事件时间与程序流转节点（立案→取证→组卷→移送）是否先后一致、有无缺失环节；补充事件的关联文书/证据字段。",
+      "confidence": 0.65
+    },
+    {
+      "dimension": "procedure",
+      "severity": "medium",
+      "item": "案发时间 occurred_at 返回空串、标注 15 条无明细——现场勘查/标注的时间基础缺失，程序时间节点无法核对",
+      "basis": "case.occurred_at=\"\"（空字符串）；annotation_count=15 无明细；events seq 36/34/37 为「现场标注」（2026-12-12 13:05:10–13:45:54）；GET /cases/case_demo_1/annotations → HTTP 404",
+      "detail": "案件 occurred_at 字段返回空字符串，未给出案发时间；annotations 计数 15 但无明细。现场标注类事件（seq 36、34、37）发生在 2026-12-12 下午，而案件创建时间为 2026-12-08 14:08:45，监控证据 EV-0001 的 collected_at 亦为 2026-12-08 14:08:45。案发时间、受案时间与取证时间之间的程序时序关系因 occurred_at 为空而无法核对。仅指出时间字段缺失，不做时间矛盾判断（属一致性维度）。",
+      "suggestion": "补录或调取 occurred_at 及现场勘查起止时间；调取 annotations 明细，核对标注时间与勘验时间、案件创建时间之间的时序合理性。",
+      "confidence": 0.65
+    },
+    {
+      "dimension": "procedure",
+      "severity": "low",
+      "item": "监控视频 EV-0001 状态 SEALED，但封存/密封程序记录无从核实",
+      "basis": "ev_demo_1 / EV-0001（type=监控视频，status=SEALED，collected_at=2026-12-08 14:08:45）；evidence 对象无封存记录/密封状态说明字段；GET /cases/case_demo_1/evidences/ev_demo_1 → HTTP 404",
+      "detail": "EV-0001 状态为 SEALED，表明系统中存在封存类状态标记，但封存决定/封存笔录、封存时间、封存人、启封/调取记录等字段接口未返回。封存程序是否履行、有无审批与记录，无法核实（需人工到原系统调取）。保管链与提取扣押的实体审查属证据维度。",
+      "suggestion": "调取 EV-0001 封存决定（笔录）、封存/启封时间与经办人记录，核对与 SEALED 状态一致。",
+      "confidence": 0.6
+    },
+    {
+      "dimension": "procedure",
+      "severity": "low",
+      "item": "三条三维重建类证据（DISCOVERED）的取证程序性记录缺失：入库事件与证据采集时间的对应关系待核",
+      "basis": "FILE-73db487f（collected_at 2026-12-12 13:45:57，events seq 38 详情为该 code，seq 37 现场标注 13:45:54）；FILE-2f86b7c0（collected_at 13:05:07，seq 32 详情为该 code，seq 34 现场标注 13:05:10）；FILE-30268cad（collected_at 12:48:36，seq 31「3DGS模型入库」12:48:36）；三条 status=DISCOVERED",
+      "detail": "三条三维重建证据在 events 中有对应「文件入库」记录（seq 31、32、38），其 collected_at 与事件 at 同日同时刻附近；但三维重建数据的制作人/生成方式（描述为「本地扫描生成」）、现场勘查的审批手续、是否有勘验笔录支撑、数据哈希/完整性记录等，接口均未返回。仅客观记录入库存证对应的程序性记录缺口。",
+      "suggestion": "调取三维重建类证据的制作/采集记录（生成方式、采集人、设备、数据完整性信息）及对应现场勘查笔录，确认取证程序与审批手续。",
+      "confidence": 0.55
+    }
+  ],
+  "coverage_note": "已审查范围：基于《A2026-00001-数据底稿.md》及对 case_overview 的只读复核，覆盖案件状态流转（status TRANSFERRED）、事件时间线顺序（10 条 events）、证据/文书/期限/人员计数与可得明细、强制措施与审批链条、告知与签收、移送程序、程序性文书可得性。数据可得性三档标注：①有明细可核——case 字段（status/severity/owner/created_at/occurred_at 空串）、evidence 4 条（仅 6 字段）、events 10 条（仅 5 字段）；②仅有计数无明细——documents=3、deadlines=1、persons=0、annotations=15；③完全无数据——documents/deadlines/persons/annotations 明细接口均 HTTP 404「接口不存在」，graph/timeline/logs 等 15 个只读路径未返回。未能覆盖之处：立案决定书、受案登记、管辖依据、强制措施审批文书、讯问笔录、告知书与签收记录、勘验检查笔录、搜查扣押文书、鉴定委托与鉴定意见、移送决定书与接收回执等明细均「接口未返回明细，无法核实（需人工到原系统调取）」。本维度不审查证据证明力、一致性与七何要素；不输出定罪量刑、测谎、鉴定意见；法条与规范依据均标注待核。本审查仅作办案辅助，须人工复核。",
+  "confidence": 0.68,
+  "human_review_required": true
+}
